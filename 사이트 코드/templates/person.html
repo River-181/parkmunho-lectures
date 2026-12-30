@@ -1,0 +1,45 @@
+{% extends "room_base.html" %}
+{% from "_meta.html" import meta %}
+{% block meta %}{{ meta('박문호는 어떤 사람인가', '우주에서 의식까지 하나로 꿰어 설명하는 사람. 걸어온 길, 해마다 한 일, 쓴 책과 글') }}{% endblock %}
+{% block title %}박문호는 어떤 사람인가 | 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/person.css" rel="stylesheet">
+{% endblock %}
+{% block unsure %}{% endblock %}
+{% macro dots(n, kind) %}{% for i in range(n) %}<i class="{{ kind }}"></i>{% endfor %}{% endmacro %}
+{% macro book(b) %}<li class="r{{ b.room }}"><h3>{{ b.title }}</h3><ul>{% for e in b.eds %}<li><span>{{ e.year }}{{ ' ' ~ e.ed if e.ed }}</span>{% if e.href %}<a href="{{ e.href }}" rel="noopener">{{ e.label }}<span class="sr">: {{ b.title }} {{ e.year }}</span></a>{% endif %}</li>{% endfor %}</ul></li>{% endmacro %}
+{% block main %}
+<section class="ptitle who"><h1>박문호는 어떤 사람인가</h1><p class="lede">우주에서 의식까지 하나로 꿰어 설명하는 사람</p></section>
+
+{% if path %}<section class="block"><div class="rhead"><h2>걸어온 길</h2></div>
+  <ol class="road">{% for when, say, ev in path %}<li><b>{{ when }}</b><p>{{ say }}</p><span class="ev">{% for label, href in ev %}{% if href %}<a href="{{ href }}" rel="noopener">{{ label }}</a>{% else %}{{ label }}{% endif %}{% endfor %}</span></li>{% endfor %}</ol></section>{% endif %}
+
+{% if periods %}<section class="block" id="years"><div class="rhead"><h2>해마다 한 일</h2></div>
+  <p class="key small"><span><i class="book"></i>책</span><span><i class="out"></i>방송, 강연, 인터뷰</span><span><i class="wrote"></i>논문, 특허, 기고</span>{% for st in rooms_ %}<span><i class="sw r{{ loop.index }}"></i>{{ st }}</span>{% endfor %}</p>
+  {% set ns = namespace(cols=false) %}
+  {% for p in periods %}<div class="period"><div class="rhead sub2"><h3>{{ p.name }}</h3>
+    <p class="small">{% set c = [('책 %d번'|format(p.books)) if p.books else '', ('방송과 강연 %d건'|format(p.out)) if p.out else '', ('글 %d건'|format(p.wrote)) if p.wrote else '', ('영상 ' ~ '{:,}'.format(p.n) ~ '편') if p.n else ''] %}{{ c|select|join(', ') }}</p></div>
+    {% if p.n and not ns.cols %}{% set ns.cols = true %}<div class="cols" aria-hidden="true"><span></span><span>한 일 (「강의」는 강의한 날이 적힌 영상)</span><span>유튜브에 올라온 영상</span></div>{% endif %}
+    <ol class="years{{ ' early' if not p.n }}">{% for r in p.rows %}<li><b>{{ r.y }}</b>
+      <div class="did"><span aria-hidden="true">{% for t in r.books %}<i class="book" title="{{ t }}"></i>{% endfor %}{{ dots(r.out, 'out') }}{{ dots(r.wrote, 'wrote') }}</span><span class="sr">{% if r.books %}책 {{ r.books|join(', ') }}. {% endif %}방송, 강연, 인터뷰 {{ r.out }}건. 논문, 특허, 기고 {{ r.wrote }}건.</span>{% if r.held %}<small>강의 {{ r.held }}편</small>{% endif %}</div>
+      <div class="up">{% if r.n %}<span class="yb" aria-hidden="true">{% for k, st, n, w in r.bar %}<i class="r{{ k }}{{ ' rough' if r.rough * 2 > r.n }}" style="width:{{ w }}%" title="{{ st }} {{ n }}편"></i>{% endfor %}</span><small>{{ '{:,}'.format(r.n) }}편<span class="sr">. {% for k, st, n, w in r.bar %}{{ st }} {{ n }}편. {% endfor %}</span></small>{% endif %}</div></li>{% endfor %}</ol></div>{% endfor %}</section>{% endif %}
+
+{% if own or group %}<section class="block" id="books"><div class="rhead"><h2>쓴 책</h2>{% if own %}<p class="small">저서 {{ own|length }}권</p>{% endif %}</div>
+  <ul class="books">{% for b in own %}{{ book(b) }}{% endfor %}</ul>
+  {% if group %}<div class="rhead sub2"><h3>박자세 이름으로 낸 책</h3></div><ul class="books">{% for b in group %}{{ book(b) }}{% endfor %}</ul>{% endif %}
+  {% if essays %}<details class="fold essays"><summary><span>신문과 잡지 등에 쓴 글</span><small>{{ essays|length }}편</small></summary><ul class="child list">{% for e in essays %}<li>{% if e.href %}<a href="{{ e.href }}" rel="noopener">{{ e.title }}</a>{% else %}<span>{{ e.title }}</span>{% endif %}<small>{{ e.outlet }}</small><small>{{ e.date }}</small></li>{% endfor %}</ul></details>{% endif %}</section>{% endif %}
+
+{% if top %}<section class="block" id="words"><div class="rhead"><h2>많이 말한 개념</h2><a class="more" href="/c/">개념 모두 보기</a></div>
+  <ol class="words">{% for t in top %}<li class="r{{ t.k }}"><a href="/c/{{ t.name }}/"><b>{{ t.name }}</b><i aria-hidden="true" style="width:{{ t.w }}%"></i><small>{{ '{:,}'.format(t.n) }}편</small></a></li>{% endfor %}</ol></section>{% endif %}
+
+<section class="block" id="start"><div class="rhead"><h2>처음이면</h2><a class="more" href="/series/">강의 고르기</a></div>
+  <ul class="starts">{% for x in starts %}<li><p class="lbl"><span>{{ x.head }}</span><span>{{ x.meta }}</span></p><h3><a href="{{ x.href }}">{{ x.title }}</a></h3>{% if x.why %}<p>{{ x.why }}</p>{% endif %}</li>{% endfor %}</ul>
+  <details class="fold how"><summary><span>이 글은 어떻게 썼나</span><small>확인 전인 글이 있다</small></summary><div class="child">
+    <p>자료실의 기록과 박자세의 소개 글에 근거가 있는 것만 적었다. 사진과 사생활은 싣지 않는다.</p>
+    {% if intro2 %}<p>{{ intro2[0] }} (근거: {% if intro2[2] %}<a href="{{ intro2[2] }}">{{ intro2[1] }}</a>{% else %}{{ intro2[1] }}{% endif %})</p>{% endif %}
+    <p>사람이 아직 확인하지 않은 것이 있다. 걸어온 길의 문장, 책 소개, 책을 나눈 방, 강의를 처음부터 듣는 길의 설명은 AI가 썼거나 AI가 맞춰 본 것이다. 네 시기로 나눈 해(2006, 2012, 2019)는 이 사이트의 제안이다.</p>
+    <p>해마다 센 것은 자료실에 모은 기록의 수이고 그가 한 일 전부가 아니다. 왼쪽 점은 날짜를 아는 것만 찍었다. 시기 옆의 「책」은 책이 나온 횟수(개정판과 박자세 이름의 책 포함), 「방송과 강연」은 방송, 강연, 인터뷰, 「글」은 논문, 특허, 기고, 「영상」은 그 시기에 올라온 영상이다.</p>
+    <p>오른쪽 띠는 박사가 말하는 영상이 유튜브에 올라온 해다. 올린 해는 강의한 해와 다를 수 있다. 유튜브에 올린 날만 아는 방송과 강연은 점에서 뺐다. 방은 컴퓨터가 자막의 낱말로 나눴다.{% if rough %} 올린 날을 몰라 어림한 해로 놓은 영상이 {{ '{:,}'.format(rough) }}편이다.{% endif %}{% if hatched %} 어림이 절반을 넘는 해의 띠는 빗금이다.{% endif %}{% if nodate %} 날짜가 없는 {{ '{:,}'.format(nodate) }}편은 띠에 없다.{% endif %}</p>
+    <p>많이 말한 개념의 수는 제목에 있거나 자막에서 세 번 이상 나온 영상의 수다. 어느 영상에나 나오는 흔한 말은 뺐다.</p>
+    <p>1996년 박사 학위 논문은 제목을 원문 저장소에서 찾지 못해 길에 적지 않았다. 박사 학위를 받았다는 말은 박자세의 소개를 따랐다.</p>
+    <p><a href="/about/">이 사이트는 어떻게 만들었나</a></p></div></details></section>
+{% endblock %}

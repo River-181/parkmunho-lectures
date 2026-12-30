@@ -1,0 +1,35 @@
+{% extends "room_page.html" %}
+{% from "_says.html" import says with context %}
+{% block door %}<section class="door" id="door">
+  <div class="tell" id="intro">
+    <h1>{{ stage }}</h1>
+    {% if say[0] %}<p class="say">{{ say[0] }}</p>{% endif %}
+    <p class="meta">진한 점 하나가 이 방의 영상 한 편이고, 긴 영상일수록 크다. 모두 {{ '{:,}'.format(total) }}편.<span class="jsonly"> 그림의 이름을 누르면 그곳을 말하는 대목이 나온다.</span></p>
+  </div>
+  <div class="pic" id="pic"><canvas id="brain" aria-hidden="true"></canvas>
+    {% for p in parts %}<button class="spot" data-part="{{ p.k }}" data-name="{{ p.name }}" data-n="{{ p.n }}" aria-pressed="false" aria-controls="{{ p.name }}"><span>{{ p.name }}</span><small>영상 {{ p.n }}편</small></button>{% endfor %}
+  </div>
+  <div class="tell" id="parts">
+    {% for p in parts %}<article class="part" id="{{ p.name }}" data-panel="{{ p.k }}">
+      <div class="rhead"><h2>{{ p.name }}</h2><a href="/c/{{ p.name }}/">{{ p.obj }} 말하는 영상 {{ '{:,}'.format(p.n) }}편</a></div>
+      <p class="say">{{ p.plain }}</p>
+      {% if p.name == '해마' %}<p class="about">해마는 좌우에 하나씩, 한가운데가 아니라 옆쪽 깊은 곳에 있다.</p>{% endif %}
+      {% if p.moments %}{{ says(p.moments) }}{% else %}<p>아직 고른 대목이 없다.</p>{% endif %}
+      <p class="foot"><button type="button" class="back">뇌 전체로 돌아가기</button></p>
+    </article>{% endfor %}
+  </div>
+</section>
+<p id="live" class="sr" aria-live="polite"></p><div id="tip" aria-hidden="true"></div>
+{% endblock %}
+{% block extra %}{% if study %}<section class="block study" id="공부법"><div class="rhead"><h2>공부법</h2></div>
+<div>{% if study_say %}<p class="say">{{ study_say[0] }}</p>{% endif %}</div>
+<div>{{ says(study) }}</div>
+<p class="more">{% for p in study_links %}<a class="act" href="/c/{{ p.name }}/">{{ p.name }}을 말하는 영상 {{ '{:,}'.format(p.n) }}편</a>{% endfor %}</p></section>{% endif %}
+
+{% endblock %}
+{% block how %}<p>누른 곳의 영상 편수는 제목에 있거나 자막에 세 번 이상 나온 것을 센 것이다. 그 가운데 이 방의 영상만 그림에 진한 점으로 모인다. 시상에는 바로 아래 시상하부를, 뇌간에는 뇌간에 드는 연수와 중뇌를 말한 영상도 함께 세었다. 자동 자막이 소뇌를 「손해」로 자주 잘못 적어서 소뇌는 실제보다 적게 세었다.</p>
+<ul class="tally">{% for p in parts %}<li><b>{{ p.name }}</b> 이 방의 {{ p.here }}편이 진한 점으로 모인다</li>{% endfor %}</ul>
+
+<p>부위의 자리는 『그레이 해부학』의 옆모습(그림 728)과 가운데 단면(그림 720), 해마의 자리는 위키미디어의 해마 그림과 Blausen의 변연계 그림에 맞추었다. 주름은 모양을 내려고 그린 것이고 실제 주름 하나하나가 아니다. 의료에 쓰는 그림이 아니다.</p>
+<p>어느 방의 영상인지는 제목과 자막의 낱말로 컴퓨터가 나누어서 틀릴 수 있다. 부위의 대목은 자막을 읽고 고른 것이고, 적힌 말은 박문호 박사의 말을 옮긴 것이 아니라 이 사이트가 쓴 안내다.</p>{% endblock %}
+{% block script %}<script src="/static/brain.js"></script>{% endblock %}

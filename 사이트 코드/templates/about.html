@@ -1,0 +1,54 @@
+{% extends "room_base.html" %}
+{% from "_meta.html" import meta %}
+{% block meta %}{{ meta('이 사이트는', '박문호의 영상과 글로 들어가는 입구. 무엇이 있고 어떻게 만들었는지') }}{% endblock %}
+{% block title %}이 사이트는 | 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/person.css" rel="stylesheet">
+{% endblock %}
+{% block unsure %}{% endblock %}
+{% macro n(x) %}{{ '{:,}'.format(x) }}{% endmacro %}
+{% block main %}
+<section class="ptitle"><h1>이 사이트는</h1><p class="lede">박문호의 영상과 글로 들어가는 입구다. 박문호 박사와 박자세의 공식 사이트가 아니다.</p></section>
+
+<section class="block" id="what"><div class="rhead"><h2>무엇이 들어 있나</h2></div>
+  <dl class="rows counts">
+    <div><dt>영상</dt><dd><b>{{ n(nvideos) }}편</b></dd><dd>사라졌거나 일부공개인 것은 뺐다. 다시 올라온 {{ n(ndup) }}편은 함께 센다.</dd></div>
+    <div><dt>박사가 말하는 영상</dt><dd><b>{{ n(nmine) }}편</b></dd><dd>{{ n(hours) }}시간. 다시 올라온 것과 남이 만든 것은 뺐다.</dd></div>
+    <div><dt>자막을 읽은 영상</dt><dd><b>{{ n(captioned) }}편</b></dd><dd>개념을 찾고 글을 쓸 때 썼다.</dd></div>
+    <div><dt>책, 글, 방송 기록</dt><dd><b>{{ n(nworks) }}건</b></dd><dd>자료실 목록의 한 줄씩. 추천 도서와 다른 사람이 쓴 것도 든다.</dd></div>
+    <div><dt>쓴 책</dt><dd><b>{{ nbooks }}권</b></dd><dd>개정판은 같은 책으로 센다. 박자세 이름의 책은 뺐다.</dd></div>
+    <div><dt>개념</dt><dd><b>{{ nconcepts }}개</b></dd><dd>이 사이트가 고른 낱말.</dd></div>
+  </dl>
+  <div class="rhead sub2"><h3>방마다 영상</h3><p class="small">다시 올라온 것 빼고</p></div>
+  <ul class="rooms6">{% for k, st, c in stage %}<li><a class="s{{ k }}" href="/room/{{ st }}/"><b>{{ st }}</b><span>{{ n(c) }}편</span></a></li>{% endfor %}</ul></section>
+
+<section class="block" id="how"><div class="rhead"><h2>어떻게 만들었나</h2></div>
+  <ol class="rows made">
+    <li><h3>모은다</h3><p>영상, 책, 논문, 방송의 주소와 날짜를 모았다.</p></li>
+    <li><h3>자막을 읽는다</h3><p>유튜브 자막(대부분 자동 자막)을 받아 찾기와 정리에만 쓴다. 자막 전문은 싣지 않는다.</p></li>
+    <li><h3>개념을 찾는다</h3><p>개념마다 낱말 규칙을 두고 자막에서 찾는다. 제목에 있거나 세 번 이상 나오면 그 영상이 다룬다고 센다.</p></li>
+    <li><h3>방을 나눈다</h3><p>제목에 있는 개념의 방이 먼저다. 없으면 자막에서 열 번 이상이고 다섯 방의 개념 가운데 40% 이상인 방이다. 아니면 곁방이다.</p></li>
+    <li><h3>글을 쓴다</h3><p>AI가 자막과 자료를 읽고 새로 썼다. AI가 다시 맞춰 보고, 사람이 본 것은 따로 적는다.</p></li></ol>
+  {% if tally %}<div class="rhead sub2"><h3>누가 확인했나</h3><p class="small">글 한 줄씩 센 수</p></div>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="누가 확인했나 표"><table class="who3"><thead><tr><th scope="col">글</th>{% for w in who %}<th scope="col">{{ w }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for name, cells in tally %}<tr><th scope="row">{{ name }}</th>{% for c in cells %}<td>{{ n(c) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}</section>
+
+<section class="block" id="wrong"><div class="rhead"><h2>틀릴 수 있는 것</h2></div><ul class="rows plain">
+  <li>자동 자막은 전문 낱말을 자주 틀리게 적는다. 그래서 개념을 놓치거나 잘못 셀 수 있다.</li>
+  <li>개념과 방은 낱말로 찾은 것이라 영상의 참뜻과 다를 수 있다.</li>
+  <li>대목의 글은 박사의 말 그대로가 아니다. 그 자리를 눌러 직접 듣는다.</li>
+  <li>올린 날은 강의한 날이 아니다. 날짜를 모르는 것은 어림하거나 비웠다.</li>
+  <li>개념의 차례와 방의 나눔은 이 사이트가 정한 것이고 박사가 정한 것이 아니다.</li></ul></section>
+
+<section class="block" id="rights"><div class="rhead"><h2>저작권</h2></div>
+  <p class="prose">영상, 책, 글의 권리는 만든 사람과 올린 곳에 있다. 영상은 원래 올린 곳의 재생기나 링크로 본다. 박사의 사진과 자막 전문은 싣지 않는다.</p></section>
+
+<section class="block" id="read"><div class="rhead"><h2>읽는 법</h2><a class="more" href="/person/">박문호는 어떤 사람인가</a></div>
+  <ul class="rows made nav">
+    <li><h3><a href="/room/우주/">방</a></h3><p>우주, 지구, 생명, 뇌, 의식의 차례로 걷는다. 자리가 없는 것은 곁방에 있다.</p></li>
+    <li><h3><a href="/c/">개념</a></h3><p>궁금한 말에서 시작한다. 그 말을 하는 대목과 이어진 개념이 나온다.</p></li>
+    <li><h3><a href="/series/">강의</a></h3><p>처음부터 끝까지 듣고 싶을 때 회를 고른다.</p></li>
+    <li><h3><a href="/library/">자료실</a></h3><p>모은 것을 펼쳐 보거나, 책꽂이에서 꺼내거나, 목록에서 찾는다.</p></li></ul>
+  <details class="fold how"><summary><span>이 글은 어떻게 썼나</span><small>확인 전인 글이 있다</small></summary><div class="child">
+    <p>이 페이지의 글은 AI가 썼고 사람이 아직 확인하지 않았다. 수는 페이지를 만들 때마다 다시 센다.</p>
+    <p>확인 표의 한 줄은 마지막에 확인한 쪽 하나에만 넣었다. 소개 문장, 책을 나눈 방, 물음의 길, 낱말 풀이처럼 표에 없는 글도 있고 그 가운데는 확인 전인 것이 있다.</p></div></details></section>
+{% endblock %}

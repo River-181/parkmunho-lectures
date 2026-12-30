@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}강의 차례 · 박문호 아카이브{% endblock %}
+{% block main %}
+<h1>강의 차례</h1>
+<p>박자세에서 한 긴 강의를 강좌, 회, 강의 차례로 놓았습니다. 「회」는 그 강좌를 몇 번째로 연 것인지입니다. 같은 강좌를 해마다 새로 열었으니, 한 회를 골라 1강부터 이어 보면 됩니다.</p>
+{% for name, hoes in courses %}
+<h2>{{ name }}</h2>
+<ul class="list">{% for r in hoes %}<li><b>제{{ r.hoe }}회</b>{% if r.years %} <span class="unofficial">{{ r.years }}년</span>{% endif %}<p class="chips">{% for x in r["items"] %}<a href="{{ x.href }}">{{ x.label }} <small>{{ x.n }}편</small></a>{% endfor %}</p></li>{% endfor %}</ul>
+{% endfor %}
+{% if not courses %}<p><a href="/library/">자료실에서 찾기</a></p>{% endif %}
+{% endblock %}

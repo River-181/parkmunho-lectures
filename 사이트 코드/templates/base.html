@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"{% if rooms %} data-rooms class="{% if t is defined and t.stage is defined %}k{{ stages.index(t.stage) + 1 }}{% endif %}"{% endif %}>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}박문호 아카이브{% endblock %}</title>
+<meta name="description" content="우주에서 의식까지 하나로 꿰어 설명하는 사람, 박문호의 영상과 글을 모은 곳">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="/static/style.css" rel="stylesheet">
+{% if rooms %}<link href="/static/palette.css" rel="stylesheet">
+{% endif %}<body>
+<a class="skip" href="#main">본문으로</a>
+<header>
+  <div class="top"><span><a class="brand" href="/">박문호 아카이브</a> <small class="unofficial">개인이 만든 비공식 사이트</small></span>
+    <nav aria-label="주 메뉴">{% if rooms %}<a href="/c/">개념</a><a href="/series/">강의</a><a href="/library/"{% if menu is defined %} aria-current="page"{% endif %}>자료실</a>{% else %}<a href="/library/">자료실</a><a href="/c/">개념</a><a href="/series/">강의 차례</a>{% endif %}</nav></div>
+  <p class="who">박문호: 우주에서 의식까지 하나로 꿰어 설명하는 사람{% block whois %} <a href="/">이 사람은?</a>{% endblock %}</p>
+  <nav class="thread" aria-label="우주에서 의식까지">{% for st in stages %}<a class="{{ stage_class[st] }}" href="{{ room_link(st) if rooms else '/library/?stage=' ~ st }}">{{ st }}</a>{% endfor %}</nav>
+</header>
+<main id="main">{% block main %}{% endblock %}</main>
+<footer><p>개인이 만든 사이트이며 박문호 박사와 박자세의 공식 사이트가 아니다. 영상과 글은 원래 올린 곳으로 연결한다.</p></footer>
+{% block script %}{% endblock %}
+</body>
+</html>

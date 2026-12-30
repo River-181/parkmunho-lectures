@@ -1,0 +1,13 @@
+{% extends "room_base.html" %}
+{% block title %}담아 둔 것 · 박문호 아카이브{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block style %}<link href="/static/my.css" rel="stylesheet">
+{% endblock %}
+{% block unsure %}{% endblock %}
+{% block main %}<div class="my-page">
+<div class="ptitle"><h1>담아 둔 것</h1>
+<p>이 브라우저에만 남는다. 다른 기기에서는 보이지 않고, 사이트 데이터를 지우면 함께 지워진다.</p>
+<noscript><p>담은 것을 보려면 자바스크립트를 켜야 한다. <a href="/library/all/">글로 된 전체 목록</a>은 그대로 볼 수 있다.</p></noscript></div>
+<div id="my"></div>
+</div>{% endblock %}
+{% block script %}<script src="/static/my.js"></script>{% endblock %}

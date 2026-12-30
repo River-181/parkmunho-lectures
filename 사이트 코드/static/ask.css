@@ -1,0 +1,10 @@
+/* 자료실에서 물음에 답하는 자리. 색은 palette.css, 나머지는 style.css와 shelf.css */
+#answers{margin:var(--s6) var(--side) 0;display:grid;gap:var(--s7);justify-items:stretch}#answers[hidden]{display:none}#answers h2{border:0;padding:0;margin:0 0 var(--s1);font-size:var(--t5)}#answers p{margin:0}#answers .meta{font-size:var(--t1);color:var(--dim);max-width:46em;display:block}
+#answers ul{list-style:none;margin:16px 0 0;padding:0}#answers .hear{justify-self:start}
+#answers .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--s6)}#answers .three li{border-top:2px solid var(--ink);padding:16px 0;display:grid;gap:var(--s2);align-content:start}
+#answers .t2{font:700 var(--t4)/var(--lh2) var(--serif)}#answers .big{font:700 var(--t5)/var(--lh1) var(--serif)}#answers .note2{font-size:var(--t1);line-height:var(--lh2);border-left:2px solid currentColor;padding-left:12px}
+.cc{display:flex;flex-wrap:wrap;gap:2px;margin-top:var(--s3)}.cc a{background:var(--c);color:var(--on);padding:16px 20px;min-width:220px;max-width:330px;flex:1 1 220px;text-decoration:none;line-height:1.5;border:1px solid color-mix(in srgb,var(--on) 30%,var(--c))}.cc b{display:block;font:700 var(--t5)/var(--lh1) var(--serif)}.cc a:hover b{text-decoration:underline}#answers .cc+p{margin-top:var(--s3)}
+#answers .lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--s4);align-items:baseline;border-top:1px solid var(--line);padding:11px 0;margin:0}
+#answers.short>section:nth-of-type(n+2){display:none}#answers .all{justify-self:start;font:inherit;font-weight:600;color:var(--ink);background:none;border:1.5px solid var(--ink);padding:9px 16px;cursor:pointer;margin-top:calc(-1*var(--s4))}
+@media(max-width:900px){#answers .three{grid-template-columns:1fr}}@media(max-width:520px){#answers .lines li{grid-template-columns:1fr}.cc a{min-width:44%;flex-basis:44%;max-width:none;padding:14px 16px}.cc b{font-size:var(--t4)}}
+header nav a[aria-current]{text-decoration-thickness:3px}

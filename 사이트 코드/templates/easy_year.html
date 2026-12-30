@@ -1,0 +1,11 @@
+{% extends "easy_base.html" %}
+{% from "easy_base.html" import video with context %}
+{% block title %}{{ y ~ '년' if y else '날짜를 모르는 영상' }} | 박문호 아카이브, 간단히 보기{% endblock %}
+{% block main %}<h1>{{ y ~ '년' if y else '날짜를 모르는 영상' }}</h1>
+<p class="lead">영상 {{ '{:,}'.format(n) }}편입니다.{% if y %} 강의한 날을 모르면 유튜브에 올린 날로 적었습니다.{% endif %}</p>
+{% if months|length > 1 %}<ul class="cells jump">{% for m, vs in months %}<li><a href="#m{{ m }}">{{ m ~ '월' if m else '달을 모름' }}</a><small>{{ vs|length }}편</small></li>{% endfor %}</ul>{% endif %}
+{% for m, vs in months %}<section class="part">{% if months|length > 1 or m %}<h2 id="m{{ m }}">{{ m ~ '월' if m else '달을 모름' }}</h2>{% else %}<h2>모든 영상</h2>{% endif %}
+<ul>{% for c in vs %}{{ video(c) }}{% endfor %}</ul></section>{% endfor %}
+<section class="part"><h2>다른 해</h2>
+<ul class="names">{% for x in years if x != y %}<li><a href="/easy/y/{{ x or 'unknown' }}/">{{ x ~ '년' if x else '날짜를 모르는 영상' }}</a></li>{% endfor %}</ul></section>
+{% endblock %}

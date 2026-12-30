@@ -1,0 +1,48 @@
+{% extends "room_page.html" %}
+{% from "_says.html" import says with context %}
+{% set where = {'DNA': '핵 속', 'RNA': '핵에서 밖으로', '단백질': '리보솜에서', '미토콘드리아': '세포질 속', 'ATP': '미토콘드리아 안쪽 막'} %}
+{% set about = {
+ 'DNA': '굵기가 2nm인 두 가닥 실이다. 5만 개를 나란히 놓아야 0.1mm가 된다. 사람 세포 하나에 든 것을 모두 이으면 2m쯤 된다. 그림에서 실이 감긴 덩어리가 실패 노릇을 하는 단백질이다.',
+ 'RNA': '아래에서는 효소가 DNA를 옮겨 적고 있다. 다 적고 다듬은 RNA는 핵의 구멍을 지나 밖으로 나간다. 그림의 RNA는 단백질의 정보를 나르는 것이고, 다른 일을 하는 RNA도 많다.',
+ '단백질': '가운데 큰 덩어리가 리보솜이다. 흰 띠인 RNA를 읽으며 아미노산을 하나씩 잇는다. 이어진 줄은 접혀서 저마다의 모양이 되고, 접힐 때 다른 단백질의 도움을 받기도 한다.',
+ '미토콘드리아': '막이 두 겹이고 안쪽 막은 주름져 있다. 그 막에서 일하는 단백질은 대부분 핵에 있는 DNA의 정보로 세포질에서 만들어 들여온 것이다. 흰 고리는 미토콘드리아 자신의 DNA다.',
+ 'ATP': '버섯처럼 생긴 것이 ATP를 만드는 효소다. 흰 점인 양성자가 아래에서 위로 지나가면 막 속의 바퀴가 돈다. 어른이 하루에 만들고 다시 쓰는 ATP는 50kg쯤이다.'} %}
+{% set note = {
+ 'DNA': ' 유전자를 말한 것도 세었다.',
+ '미토콘드리아': ' 자동 자막이 「미토콘도리아」처럼 다른 글자로 적은 것은 세지 못해, 실제보다 적다.'} %}
+{% block door %}<section class="door space living" id="door">
+  <div class="tell" id="intro">
+    <h1>{{ stage }}</h1>
+    {% if say[0] %}<p class="say">{{ say[0] }}</p>{% endif %}
+    <p class="meta">노란 점 하나가 이 방의 영상 한 편이고, 긴 영상일수록 크다. 모두 {{ '{:,}'.format(total) }}편.</p>
+    <p class="foot jsonly"><button type="button" class="go" data-go="1">세포로 들어가기</button></p>
+  </div>
+  <div class="pic" id="pic" role="group" aria-label="세포 속에서 볼 곳 고르기"><canvas id="life" aria-hidden="true"></canvas><button type="button" id="follow" tabindex="-1" aria-hidden="true" hidden></button>
+    {% for p in parts %}<button class="organ" data-part="{{ p.k }}" data-name="{{ p.name }}" data-to="{{ p.to }}" aria-pressed="false" aria-controls="{{ p.name }}"><span>{{ p.name }}</span><small>{{ where[p.name] }}</small></button>{% endfor %}
+  </div>
+  <div class="tell" id="parts">
+    <article class="part" id="세포" data-panel="0">
+      <div class="rhead"><h2>세포</h2><a href="/c/세포/">세포를 말하는 영상</a></div>
+      <p class="say">생명을 이루는 가장 작은 단위</p>
+      <p class="about">사람의 세포는 대개 지름이 0.01~0.02mm다. 그림은 동물 세포 하나를 자른 모양이다. 왼쪽의 큰 동그라미가 핵이고, 둘레에 흩어진 콩 모양이 미토콘드리아다.</p>
+      <p class="about jsonly">그림의 이름을 누르면 그곳으로 들어간다. 차례대로 가면 DNA의 정보가 어떻게 쓰이는지 이어서 볼 수 있다.</p>
+      <p class="foot jsonly"><button type="button" class="go" data-go="2">{{ parts[0].to }} 들어가기</button><button type="button" class="out" data-go="0">처음 그림으로 돌아가기</button></p>
+    </article>
+    {% for p in parts %}<article class="part" id="{{ p.name }}" data-panel="{{ p.k + 1 }}">
+      <div class="rhead"><h2{% if p.name|length > 4 %} class="long"{% endif %}>{{ p.name }}</h2><a href="/c/{{ p.name }}/">{{ p.obj }} 말하는 영상 {{ '{:,}'.format(p.n) }}편</a></div>
+      <p class="say">{{ p.plain }}</p>
+      <p class="about">{{ about[p.name] }}</p>
+      {% if p.moments %}{{ says(p.moments) }}{% else %}<p>아직 고른 대목이 없다.</p>{% endif %}
+      <p class="foot jsonly">{% if not loop.last %}<button type="button" class="go" data-go="{{ loop.index + 2 }}">{{ loop.nextitem.to }} 따라가기</button>{% endif %}<button type="button" class="out" data-go="1">세포 전체 보기</button></p>
+    </article>{% endfor %}
+  </div>
+</section>
+<p id="live" class="sr" aria-live="polite"></p><div id="tip" aria-hidden="true"></div>
+{% endblock %}
+{% block how %}<p>누른 곳의 영상 편수는 제목에 있거나 자막에 세 번 이상 나온 것을 센 것이다. 그 가운데 이 방의 영상만 그림에 노란 점으로 모인다.{% for p in parts %}{% if note.get(p.name) %} {{ p.name }}:{{ note[p.name] }}{% endif %}{% endfor %}</p>
+<ul class="tally">{% for p in parts %}<li><b>{{ p.name }}</b> 이 방의 {{ p.here }}편이 노란 점으로 모인다</li>{% endfor %}</ul>
+
+<p>그림은 동물 세포를 본떠 그린 것이고 어느 한 세포를 찍거나 잰 것이 아니다. 핵, 미토콘드리아, 분자의 크기는 서로 실제 비율이 아니다. 세포에 견주어 분자를 훨씬 크게 그렸다. DNA에서 RNA, 단백질, 미토콘드리아, ATP로 가는 차례는 이 사이트가 정한 것이고 박문호 박사가 정한 차례가 아니다.</p>
+<p>모든 단백질이 미토콘드리아로 가는 것은 아니다. 그림은 그 가운데 미토콘드리아에서 일하는 단백질을 따라간 것이다. ATP는 미토콘드리아 밖에서도 조금 만들어진다. ATP 화면은 위가 안쪽 막의 안이고 아래가 두 막 사이다. 실제 바퀴는 훨씬 빨리 돌지만 보이도록 느리게 그렸다. 노란 점은 영상이고, DNA와 RNA에서는 실 위에, 단백질에서는 아미노산 자리에, ATP에서는 갓 만들어진 ATP의 자리에 놓았다.</p>
+<p>세포의 크기는 바이오넘버스의 부피 값에서 셈했고, DNA의 굵기와 ATP의 양은 위키백과의 값을 어림했다. DNA의 길이는 짝의 수에 짝 사이의 간격을 곱해 셈했다. 어느 방의 영상인지는 제목과 자막의 낱말로 컴퓨터가 나누어서 틀릴 수 있다. 대목은 자막을 읽고 고른 것이고, 적힌 말은 박문호 박사의 말을 옮긴 것이 아니라 이 사이트가 쓴 안내다.</p>{% endblock %}
+{% block script %}<script src="/static/brain.js"></script><script src="/static/life.js"></script>{% endblock %}

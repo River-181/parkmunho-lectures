@@ -1,0 +1,23 @@
+{% extends "room_base.html" %}
+{# 모든 방이 같은 것: 먼저 볼 것, 개념 길, 이 방의 전부, 옆방 문. 방마다 다른 것은 door와 extra에 쓴다 #}
+{% block style %}<link href="/static/inroom.css" rel="stylesheet">{% endblock %}
+{% block unsure %}{% endblock %}
+{% block title %}{{ stage }}의 방 · 박문호 아카이브{% endblock %}
+{% block main %}
+{% block door %}{% endblock %}
+{% if picks %}<section class="block first{% if picks|length > 2 %} three{% endif %}"><div class="rhead"><h2>먼저 볼 {{ {1: '한', 2: '두', 3: '세', 4: '네'}.get(picks|length, picks|length) }} 편</h2></div>
+<ol>{% for p in picks %}<li><a href="/v/{{ p.id }}/"><h3>{{ p.neat }}</h3>{% if p.why %}<p class="why">{{ p.why }}</p>{% endif %}<p class="meta">{{ p.channel }}, {{ p.date|day if p.date else '날짜 모름' }}, {{ p.length }}</p></a></li>{% endfor %}</ol></section>{% endif %}
+
+{% block extra %}{% endblock %}<section class="block path"><div class="rhead"><h2>{{ path[0].name }}에서 {{ path[-1].name }}까지</h2><p class="small">점이 클수록 말한 영상이 많다</p></div>
+<ol>{% for c in path %}<li style="--r:{{ c.r }}"><a href="/c/{{ c.name }}/"><span class="han">{{ c.name }}</span><span class="n">{{ '{:,}'.format(c.n) }}편</span><span class="plain">{{ c.plain }}</span></a></li>{% endfor %}</ol></section>
+
+<section class="block whole"><div class="rhead"><h2>이 방의 전부</h2><a class="act" href="/library/?stage={{ stage }}">{{ stage }}만 골라 놓은 자료실로</a></div></section>
+
+<nav class="next" aria-label="이어지는 방">{% for d in doors %}<section class="s{{ d.k }}"><canvas data-shape="{{ d.k }}" aria-hidden="true"></canvas>
+<p class="way">{{ d.way }}{% if stage == '우주' and d.stage == '의식' %}. 의식 끝에서 다시 우주로 돌아온다{% endif %}</p><h2>{{ d.stage }}</h2>{% if d.say %}<p class="say">{{ d.say[0] }}</p>{% endif %}
+{% if d.bridge %}<p class="cross">두 방의 낱말이 고르게 나오는 영상<br><a href="/v/{{ d.bridge.id }}/">{{ d.bridge.neat }}</a></p>{% endif %}
+<p class="enter"><a class="act{% if d.way == '다음 방' %} full{% endif %}" href="{{ d.href }}">{% if d.ready %}{{ d.stage }}의 방으로{% else %}{{ d.stage }} 영상 목록으로{% endif %}</a>{% if not d.ready %}<br><span class="meta">이 방은 아직 만들지 않았다.</span>{% endif %}</p></section>{% endfor %}</nav>
+<script type="application/json" id="dots">{{ dots|safe }}</script>
+{% endblock %}
+{# 맨 아래 접는 하나: 확인한 정도와 그림, 수를 어떻게 만들었는지 #}
+{% block foot %}<details class="fold how"><summary>이 글은 어떻게 썼나 {% if unsure %}<small>사람이 확인하지 않은 글이 있다</small>{% elif gemini %}<small>AI만 검토한 글이 있다</small>{% endif %}</summary><div class="child">{% include "_checking.html" %}<p>개념의 편수는 제목에 있거나 자막에 세 번 이상 나온 영상을 센 것이고, 다른 방의 영상도 들어 있다. 자막은 영상 {{ '{:,}'.format(videos) }}편 가운데 {{ '{:,}'.format(captioned) }}편만 받았다. 여러 편짜리 강의는 한 줄로 묶여 있어서, 자료실의 건수는 이 방의 영상 {{ '{:,}'.format(total) }}편보다 적게 보인다.</p>{% block how %}{% endblock %}</div></details>{% endblock %}

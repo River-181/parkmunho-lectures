@@ -1,0 +1,72 @@
+{% extends "room_base.html" %}
+{% from "_hear.html" import hear with context %}
+{% from "_meta.html" import meta %}
+{% block meta %}{{ meta(t.name, brief) }}{% endblock %}
+{% block title %}{{ t.name }} | 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/sheet.css" rel="stylesheet"><link href="/static/concept.css" rel="stylesheet"><link href="/static/my.css" rel="stylesheet">
+{% endblock %}
+{% block spot %}개념 「{{ t.name }}」{% endblock %}
+{% block unsure %}{% endblock %}
+{% macro tie(w, line, cues) %}<li><a class="chip s{{ of[w] }}" href="/c/{{ w }}/">{{ cut(w)|join('<br>')|safe }}</a><div><h3>{{ line }}</h3>
+{% for c in cues[:2] %}{% if c.say.rstrip('.') != line %}<p>{{ c.say }}</p>{% endif %}{{ hear(c) }}{% endfor %}
+{% if cues|length > 2 %}<details class="twist"><summary><span>대목 {{ cues|length - 2 }}개 더</span></summary><div class="child">{% for c in cues[2:] %}<p>{{ c.say }}</p>{{ hear(c) }}{% endfor %}</div></details>{% endif %}</div></li>{% endmacro %}
+{% macro lecture(l, g) %}<li><a href="/series/#{{ l.course|urlencode }}/{{ l.hoe }}">{{ g.topic }}</a><small>{{ l.course }} 제{{ l.hoe }}회 {{ g.g }}강, {{ l.year }}년, {{ length_text(g.sec) }}</small></li>{% endmacro %}
+{% macro video(c) %}<li>{{ hear(c, c.title) }}<small>{{ [(c.when if '쯤' in c.when else c.when[:4] ~ '년') if c.when else '', c.len]|select|join(', ') }}</small></li>{% endmacro %}
+{% block main %}
+{% set nm = t.name %}{% set obj = josa(nm, '을', '를')[nm|length:] %}
+<section class="one"><div>
+  <h1 id="name">{{ nm }}</h1>
+  <div class="dots jsonly{% if mates|selectattr(0, "equalto", nm)|map(attribute=1)|first|default([])|length == 1 and nm[0] >= "가" and nm|length > 2 %} low{% endif %}" id="dots" data-name="{{ nm }}" role="img" aria-label="{{ nm }}" tabindex="-1"></div>
+  <p class="small jsonly">점 하나가 「{{ nm }}」{{ obj }} 말하는 영상 한 편이다. 누르면 열린다.</p>
+</div><div class="tell1">
+  <p class="plain">{{ t.plain }}</p>
+  <p class="small">영상 {{ '{:,}'.format(total) }}편에서 말한다. 제목에 있거나 세 번 이상 나온 것만 셌다.</p>
+  {% for r in routes %}<nav class="along" data-p="{{ r.p }}" aria-label="물음의 길"><p>물음 <a href="/c/#{{ r.p }}/{{ r.step }}">{{ r.q }}</a></p>
+    <div>{% if r.prev %}<a class="act" href="/c/{{ r.prev }}/#{{ r.p }}">앞: {{ r.prev }}</a>{% endif %}{% if r.next %}<a class="act full" href="/c/{{ r.next }}/#{{ r.p }}">다음: {{ r.next }}</a>{% endif %}</div></nav>{% endfor %}
+  {% if go and not routes %}<div class="along"><a class="act full" href="/c/{{ go[0] }}/">{{ '이어진 개념' if go[3] else '같은 방의 다른 개념' }}: {{ go[0] }}</a></div>{% endif %}
+</div></section>
+
+<nav class="mates" aria-label="{{ t.stage }}의 개념">{% for o, cut_ in mates %}<a href="/c/{{ o }}/"{% if o == nm %} aria-current="page"{% endif %}>{{ cut_|join('<br>')|safe }}</a>{% endfor %}</nav>
+
+{% set seen = [] %}{% for v in me + it %}{% for c in v.cues %}{% set _ = seen.append(c.v ~ '/' ~ c.t) %}{% endfor %}{% endfor %}
+{% if me or it %}<section class="block"><h2>{{ josa(nm, '과', '와') }} 이어진 개념</h2><p class="small">박사의 설명을 이 사이트가 줄여 썼다. 듣기를 누르면 이 자리에서 그 대목이 열린다.{% if tied %} <a href="/map/#{{ nm|urlencode }}">지도에서 보기</a>{% endif %}</p>
+  <ul class="ties2" data-queue>{% for v in me %}{{ tie(v.who[0], josa(nm, '이', '가') ~ ' ' ~ v.who|join(', ') ~ v.rest, v.cues) }}{% endfor %}{% for v in it %}{{ tie(v.who[0], v.who|join(', ') ~ v.rest, v.cues) }}{% endfor %}</ul></section>{% endif %}
+{% if not (me or it) %}<section class="block"><h2>{{ josa(nm, '과', '와') }} 이어진 개념</h2><p class="small">무엇과 어떻게 이어지는지 아직 확인하지 못했다.</p></section>{% endif %}
+{% set fresh = [] %}{% for c in three %}{% if c.v ~ '/' ~ c.t not in seen %}{% set _ = fresh.append(c) %}{% endif %}{% endfor %}
+{% if fresh %}<section class="block"><h2>{{ '더 들을 대목' if me or it else '먼저 들을 대목' }}</h2>{% if not (me or it) %}<p class="small">박사의 설명을 이 사이트가 줄여 썼다. 듣기를 누르면 이 자리에서 그 대목이 열린다.</p>{% endif %}
+  <ul class="picks3" data-queue>{% for c in fresh %}<li><h3>{{ c.say }}</h3>{{ hear(c) }}<small>{{ c.title }}</small></li>{% endfor %}</ul></section>{% endif %}
+{% for x in sides %}<section class="block"><h2>{{ x.q }}</h2><p class="small">{{ x.say }} 이 풀이와 아래 문장은 이 사이트가 썼다.</p>
+  <ul class="picks3" data-queue>{% for w, c in x.rows %}<li><h3>{{ w }}</h3><p>{{ c.say }}</p>{{ hear(c) }}</li>{% endfor %}</ul></section>{% endfor %}
+
+{% if years %}<section class="block when"><div class="rhead"><h2>{{ josa(nm, '을', '를') }} 해마다 얼마나 말했나</h2></div>
+{% if not years.cols %}<p class="small">{% if years.few %}강의한 해를 아는 영상에서는 {{ years.few }}개 해에만 나와 해마다 견주지 않았다.{% else %}강의한 해를 아는 영상에서는 아직 찾지 못했다.{% endif %}</p>
+{% else %}<p class="small">막대는 그 해 강의 영상 가운데 「{{ nm }}」{{ obj }} 다룬 몫이다. {% if years.top < 100 %}막대 칸의 맨 위가 {{ years.top }}%다. {% endif %}강의한 해를 알고 자막이 있는 영상만 셌다.{% if years.undated %} 올린 해만 아는 {{ '{:,}'.format(years.undated) }}편은 강의한 해와 다를 수 있어 뺐다.{% endif %}{% if years.mute %} 자막이 없는 {{ years.mute }}편도 뺐다.{% endif %} 해를 누르면 그 해의 영상이 열린다.</p>
+  <div class="yrs" style="--cols:{{ years.grid }}">{% for c in years.cols %}
+  {% if c.gap %}<p class="yr none" style="--i:{{ loop.index }}"><span class="y">{{ c.gap[0] }}{% if c.gap|length > 1 %}~{{ c.gap[-1] % 100 }}{% endif %}</span><span class="sr">: </span><span class="v">자료 없음</span></p>
+  {% elif not c.n %}<p class="yr" style="--i:{{ loop.index }}"><span class="y">{{ c.y }}</span><span class="col"></span><span class="v"><b>0%</b><small>{{ c.of }}편 중 0</small></span></p>
+  {% else %}<div class="yg"><button type="button" class="yr" style="--i:{{ loop.index }}" aria-expanded="{{ 'true' if c.y == years.open else 'false' }}" aria-controls="y{{ c.y }}"><span class="y">{{ c.y }}</span><span class="col" aria-hidden="true"><i style="--p:{{ (c.pct * 100 / years.top)|round(1) }}%"></i></span><span class="v"><b>{{ c.pct }}%</b><small>{{ c.of }}편 중 {{ c.n }}</small></span></button>
+    <div class="yp{% if c.y != years.open %} shut{% endif %}" id="y{{ c.y }}"><p><b>{{ c.y }}년에 강의한 영상 {{ c.of }}편 가운데 {{ c.n }}편</b></p>
+      <ul data-queue>{% for q, said in c.best %}<li>{{ hear(q) }}<p>{{ q.title }}</p><small>{{ '「%s」 %d번'|format(nm, said) if said else '제목에 있다' }}</small></li>{% endfor %}</ul></div></div>{% endif %}{% endfor %}
+  </div>{% endif %}</section>{% endif %}
+
+<section class="block"><div class="shelf3">
+  {% if named or top %}<div><h2>{% if in_title %}제목에 든 영상{% else %}많이 말하는 영상{% endif %}</h2><ul class="plainlist" data-queue>{% for c in (named or top)[:6] %}{{ video(c) }}{% endfor %}</ul></div>{% endif %}
+  <div><h2>길게 다룬 강의</h2>{% if lecs %}<ul class="plainlist">{% for l, g in lecs[:6] %}{{ lecture(l, g) }}{% endfor %}</ul>{% if lecs|length > 6 %}<details class="twist"><summary><span>{{ lecs|length - 6 }}강 더 보기</span></summary><ul class="plainlist child">{% for l, g in lecs[6:] %}{{ lecture(l, g) }}{% endfor %}</ul></details>{% endif %}
+  {% else %}<p class="small">강의 제목에 「{{ nm }}」&#8288;{{ josa(nm, '이', '가')[nm|length:] }} 든 강은 아직 없다.</p>{% endif %}</div>
+  {% if books %}<div><h2>{{ t.stage }} 이야기를 쓴 책</h2><ul class="plainlist">{% for b in books %}<li>{% if b.href %}<a href="{{ b.href }}" rel="noopener">{{ b.title }}</a>{% else %}<b>{{ b.title }}</b>{% endif %}<small>{{ [b.outlet, b.year]|select|join(', ') }}</small></li>{% endfor %}</ul></div>{% endif %}
+</div>
+<p class="outs2"><a class="act" href="/library/?q={{ nm|urlencode }}">자료실에서 「{{ nm }}」 찾기</a><a class="act" href="/c/">개념 모두 보기</a></p>
+{% if loose %}<p class="small">{{ '{:,}'.format(loose) }}편은 다섯 방에 아직 자리가 없어 <a href="/room/곁방/">곁방</a>에 있다.</p>{% endif %}
+<details class="fold how"><summary>이 글은 어떻게 썼나 {% if unsure %}<small>확인 전인 글이 있다</small>{% endif %}</summary><div class="child">{% if unsure %}<p>{{ unsure_say }}</p>{% endif %}<p>문장은 자막을 읽고 이 사이트가 썼다. 박사의 말 그대로가 아니니 눌러서 직접 들어 본다.{% if routes %} 물음과 개념의 차례도 이 사이트가 정했다.{% endif %}{% if books %} 책은 방에 맞춰 골랐고, 책 어디에 {{ josa(nm, '이', '가') }} 나오는지는 아직 적지 못했다.{% endif %}</p>{% if years and years.cols %}<p><b>해마다 센 것</b></p><p>박사가 직접 말하는 영상만 셌고, 다시 올라온 같은 영상은 뺐다. 제목에 있거나 세 번 이상 나오면 다룬 것으로 본다. 해를 열면 그 말이 많이 나온 영상부터 보인다. 제목에 있으면 스무 번을 더해 견준다.</p><p>「자료 없음」은 강의한 해를 아는 영상이 하나도 없는 해다. 강의가 없었다는 뜻은 아니다. 몫이 크고 작은 것만 보인다. 설명이 어떻게 달라졌는지는 자막을 읽고 확인한 사람이 없어 적지 않는다.</p>{% endif %}</div></details></section>
+{% endblock %}
+{% block script %}<script src="/static/sheet.js"></script><script src="/static/dots.js"></script><script src="/static/my.js"></script>
+<script>
+(() => {
+  const box = document.querySelector('#dots'), name = document.querySelector('#name');
+  const route = () => { const p = location.hash.slice(1), all = [...document.querySelectorAll('.along[data-p]')], one = all.some(x => x.dataset.p === p); all.forEach(x => x.hidden = one && x.dataset.p !== p); };
+  addEventListener('hashchange', route); route();
+  const yrs = [...document.querySelectorAll('button.yr')];   // 해 하나를 열면 다른 해는 닫는다
+  yrs.forEach(b => b.onclick = () => yrs.forEach(x => { x.setAttribute('aria-expanded', x === b); document.getElementById(x.getAttribute('aria-controls')).classList.toggle('shut', x !== b); }));
+  new Dots(box).show(box.dataset.name).then(() => name.className = 'sr', () => { box.hidden = true; box.nextElementSibling.hidden = true; });
+})();
+</script>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "room_base.html" %}
+{% from "_switch.html" import head %}
+{% block title %}개념 | 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/sheet.css" rel="stylesheet"><link href="/static/views.css" rel="stylesheet">
+{% endblock %}
+{% block unsure %}{% endblock %}
+{% block main %}
+{{ head(0) }}
+{% if paths %}<div class="rhead qhead"><h2>물음에서 시작하기</h2><p class="small">물음 {{ paths|length }}개가 개념 {{ walked }}개를 지난다</p></div>{% endif %}
+<ol class="asks" id="asks">{% for p in paths %}<li><a class="ask1" href="/c/{{ p.stops[0] }}/#{{ loop.index }}" data-go="{{ loop.index }}/1"><span class="q"><strong>{{ p.q }}</strong><small>{{ p.one }}</small></span>
+  <span class="chain">{% for c in p.stops %}<span class="s{{ of[c] }}"><b>{{ cut(c)|join('<wbr>'|safe) }}</b></span>{% endfor %}</span></a></li>{% endfor %}</ol>
+<section class="walk" id="walk" hidden></section>
+<section class="table" id="all"><div class="rhead"><h2>개념 {{ n }}개</h2><p class="legend2"><span><i class="a"></i>이어진 개념</span><span><i class="b"></i>아직 이어지지 않은 개념</span></p></div>
+  <div class="wall" id="wall">{% for st, tiles in wall if tiles %}<div class="band1"><div class="row"><h3>{{ st }}</h3><div class="pack">{% for i, t, parts, tied in tiles %}<a class="tile s{{ of[t.name] }}{% if not tied %} lone{% endif %}" data-i="{{ i }}" href="/c/{{ t.name }}/" title="{{ t.plain }}"><span{% if t.name|length > 3 %} class="long"{% endif %}>{{ parts|join('<wbr>'|safe) }}</span></a>{% endfor %}</div></div></div>{% endfor %}</div>
+</section>
+<div class="folds">
+<details class="fold"><summary>개념은 어떻게 골랐나</summary><div class="child"><p>처음 59개는 AI가 골랐고, 사람이 확인하면서 RNA, 바이러스, 인류, 감각, 명상을 더했다. 더한 다섯의 방과 낱말 규칙은 사람이 따로 보지 않았다.</p><p>처음에 어떤 기준으로 골랐는지는 기록에서 찾지 못했다. 다섯 방 나눔과 칸의 차례는 이 사이트가 정했다. 개념마다의 영상은 제목과 자막의 낱말로 센다.</p></div></details>
+<details class="fold how"><summary>이 글은 어떻게 썼나 {% if unsure %}<small>확인 전인 글이 있다</small>{% endif %}</summary><div class="child">{% if unsure %}<p>{{ unsure_say }}</p>{% endif %}<p>대목의 문장은 박사의 설명을 이 사이트가 줄여 쓴 것이다. 박사의 말 그대로가 아니니 눌러서 직접 들어 본다. 물음과 차례는 이 사이트가 정했고, 박사가 강의한 차례는 <a href="/series/">강의</a>에 있다. 다섯 방에 아직 자리가 없는 영상은 <a href="/room/곁방/">곁방</a>에 모아 두었다.</p></div></details>
+</div>
+<script type="application/json" id="data">{{ data|safe }}</script>
+{% endblock %}
+{% block script %}<script src="/static/sheet.js"></script><script src="/static/dots.js"></script><script src="/static/ideas.js"></script>{% endblock %}

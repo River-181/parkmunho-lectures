@@ -1,0 +1,25 @@
+{% extends "room_base.html" %}
+{% from "_switch.html" import head %}
+{% block style %}<link href="/static/sheet.css" rel="stylesheet"><link href="/static/views.css" rel="stylesheet">{% endblock %}
+{% block title %}지도 | 박문호 아카이브{% endblock %}
+{% block unsure %}{% endblock %}
+{% block main %}{{ head(1) }}
+<div class="rhead route-pick jsonly">
+  <h2 class="from"><select id="a" aria-label="어디에서">{% for b in bands %}<optgroup label="{{ b.stage }}">{% for c in b.names %}<option>{{ c }}</option>{% endfor %}</optgroup>{% endfor %}</select><span>에서</span>
+  <select id="b" aria-label="어디까지"><option value="">어디</option>{% for b in bands %}<optgroup label="{{ b.stage }}">{% for c in b.names %}<option>{{ c }}</option>{% endfor %}</optgroup>{% endfor %}</select><span>까지</span></h2>
+  <p class="legend2 dots2"><span><i class="a"></i>이어진 개념</span><span><i class="b"></i>아직 이어지지 않은 개념</span><span>점이 클수록 영상이 많다</span></p>
+</div>
+<div class="pick-row jsonly"><p class="other">{% for a, b in others %}<button type="button" data-a="{{ a }}" data-b="{{ b }}">{{ a }}에서 {{ b }}까지</button>{% endfor %}</p>
+  <p class="small">개념 하나를 누르면 이어진 것이, 하나 더 누르면 둘 사이의 길이 나온다</p></div>
+<div class="worldbox jsonly"><section class="world" id="world" style="--count:{{ n }}" aria-label="한 줄로 세운 개념 {{ n }}개">
+  {% for b in bands %}<div class="room s{{ b.k }}" style="--n:{{ b.names|length }}"><a href="{{ room_link(b.stage) }}">{{ b.stage }}</a></div>{% endfor %}
+  <canvas id="dust" aria-hidden="true"></canvas><div id="line"></div>
+</section></div>
+<section class="steps jsonly" id="steps" aria-live="polite"><p id="sum"></p><ol id="way"></ol></section>
+<section class="aboutmap">
+  <details class="fold"><summary>이어진 말 {{ rels|length }}개 모두 보기 <small>개념 {{ tied }}개가 이어져 있다</small></summary><div class="child"><ul>{% for r in rels %}<li><b>{{ r.a }}, {{ r.b }}</b> <span>{{ r.say }}. {% if r.note %}<small>{{ r.note }}.{% if r.src %} <a href="{{ r.src }}" rel="noopener">근거</a>{% endif %}</small>{% endif %}</span> <a href="/v/{{ r.v }}/?t={{ r.t }}">{{ clock(r.t) }}, {{ r.title }}</a></li>{% endfor %}</ul></div></details>
+  <details class="fold"><summary>이 글은 어떻게 썼나 {% if unsure %}<small>확인 전인 글이 있다</small>{% endif %}</summary><div class="child">{% if unsure %}<p>{{ unsure_say }}</p>{% endif %}<p>줄의 차례는 이 사이트가 정했다. 길은 확인된 이어진 말을 차례로 붙인 것이어서, 박문호 박사가 이 차례로 설명했다는 뜻은 아니다. 문장은 자막을 읽고 이 사이트가 썼고, 박사의 말 그대로가 아니다.</p><p>다섯 방에 아직 자리가 없는 영상은 이 줄에도 없다. <a href="/room/곁방/">곁방</a>에 모아 두었다.</p></div></details>
+</section>
+<script type="application/json" id="data">{{ data|safe }}</script>
+{% endblock %}
+{% block script %}<script src="/static/sheet.js"></script><script src="/static/map.js"></script>{% endblock %}

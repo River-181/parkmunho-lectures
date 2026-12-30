@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+*.tmp
+사이트 코드/out*/
+사이트 코드/db/content.sqlite

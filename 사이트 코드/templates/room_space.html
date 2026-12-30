@@ -1,0 +1,43 @@
+{% extends "room_page.html" %}
+{% from "_says.html" import says with context %}
+{% set size = {'은하': '10만 광년', '별': '140만 km', '원자': '1억분의 1cm', '전자': '재지 못함'} %}
+{% set about = {
+ '은하': '우리 은하의 지름은 약 10만 광년이다. 빛으로 건너도 10만 년이 걸린다.',
+ '별': '별 하나인 태양의 지름은 약 140만 km다. 우리 은하의 7천억분의 1쯤이다.',
+ '원자': '수소 원자의 지름은 약 1억분의 1cm다. 태양의 1,300경분의 1쯤이다.',
+ '전자': '크기를 아직 재지 못했다. 이 그림은 더 확대한 것이 아니라 전자 하나만 골라, 있을 만한 곳을 점으로 찍은 것이다. 점이 빽빽할수록 있을 확률이 크다.'} %}
+{% set note = {
+ '은하': ' 갤럭시, 밀키웨이라고 말한 것도 세었다. 여러 사람이 나온 방송도 들어 있다.',
+ '원자': ' 그림 가운데의 흰 점이 원자핵이다. 별의 뜨거운 속에서는 전자가 떨어져 나가, 온전한 원자를 보기 어렵다.',
+ '전자': ' 전자기를 말한 영상도 함께 세었다.'} %}
+{% block door %}<section class="door space" id="door">
+  <div class="tell" id="intro">
+    <h1>{{ stage }}</h1>
+    {% if say[0] %}<p class="say">{{ say[0] }}</p>{% endif %}
+    <p class="meta">노란 점 하나가 이 방의 영상 한 편이고, 긴 영상일수록 크다. 모두 {{ '{:,}'.format(total) }}편.</p>
+    <p class="foot jsonly"><button type="button" class="go" data-go="1">{{ parts[0].to }} 들어가기</button></p>
+  </div>
+  <div class="pic" id="pic"><canvas id="space" aria-hidden="true"></canvas><button type="button" id="dive" tabindex="-1" aria-hidden="true"></button>
+    <div class="ladder" id="ladder" role="group" aria-label="크기 고르기, 큰 것부터"><i class="line"></i><i class="gap"></i><i id="mark"></i>
+    {% for p in parts %}<button class="rung" data-part="{{ p.k }}" data-name="{{ p.name }}" data-to="{{ p.to }}" aria-pressed="false" aria-controls="{{ p.name }}"><span>{{ p.name }}</span><small>{{ size[p.name] }}</small></button>{% endfor %}
+    <p class="between">지구, 생명, 뇌는<br>이 사이에 있다</p></div>
+  </div>
+  <div class="tell" id="parts">
+    {% for p in parts %}<article class="part" id="{{ p.name }}" data-panel="{{ p.k }}">
+      <div class="rhead"><h2>{{ p.name }}</h2><a href="/c/{{ p.name }}/">{{ p.obj }} 말하는 영상 {{ '{:,}'.format(p.n) }}편</a></div>
+      <p class="say">{{ p.plain }}</p>
+      <p class="about">{{ about[p.name] }}</p>
+      {% if p.moments %}{{ says(p.moments) }}{% else %}<p>아직 고른 대목이 없다.</p>{% endif %}
+      <p class="foot jsonly">{% if not loop.last %}<button type="button" class="go" data-go="{{ loop.index + 1 }}">{{ loop.nextitem.to }} 더 들어가기</button>{% endif %}<button type="button" class="out" data-go="{{ loop.index0 }}">{{ loop.previtem.to if not loop.first else '우주 전체로' }} 나가기</button></p>
+    </article>{% endfor %}
+  </div>
+</section>
+<p id="live" class="sr" aria-live="polite"></p><div id="tip" aria-hidden="true"></div>
+{% endblock %}
+{% block how %}<p>누른 곳의 영상 편수는 제목에 있거나 자막에 세 번 이상 나온 것을 센 것이다. 그 가운데 이 방의 영상만 그림에 노란 점으로 모인다.{% for p in parts %}{% if note.get(p.name) %} {{ p.name }}:{{ note[p.name] }}{% endif %}{% endfor %}</p>
+<ul class="tally">{% for p in parts %}<li><b>{{ p.name }}</b> 이 방의 {{ p.here }}편이 노란 점으로 모인다</li>{% endfor %}</ul>
+
+<p>그림은 실제 비율이 아니다. 크기의 차례일 뿐, 속에 든 차례가 아니다. 지구, 생명, 뇌의 크기는 별과 원자 사이에 있다. 옆의 자에서 은하, 별, 원자의 자리만 크기의 자릿수대로 놓았다. 은하에서 전자까지 가는 차례는 이 사이트가 정한 것이고 박문호 박사가 정한 차례가 아니다.</p>
+<p>은하는 나선 은하의 모양을 본떠 그린 것이고 우리 은하의 지도가 아니다. 별은 태양처럼 가운데에서 수소가 헬륨이 되는 별이다. 원자는 전자가 가장 낮은 단계에 있는 수소 원자이고, 가운데의 핵은 보이도록 훨씬 크게 그렸다. 전자는 같은 수소 원자에서 더 높은 단계(3d)에 있을 때의 모양이다. 마지막 그림은 원자보다 작은 것을 확대한 것이 아니라, 전자 하나만 골라 그린 것이다. 전자는 행성처럼 길을 따라 돌지 않는다.</p>
+<p>크기는 미국 항공우주국(우리 은하, 태양)과 미국 표준기술연구소(수소 원자)의 값을 어림한 것이다. 어느 방의 영상인지는 제목과 자막의 낱말로 컴퓨터가 나누어서 틀릴 수 있다. 대목은 자막을 읽고 고른 것이고, 적힌 말은 박문호 박사의 말을 옮긴 것이 아니라 이 사이트가 쓴 안내다.</p>{% endblock %}
+{% block script %}<script src="/static/brain.js"></script><script src="/static/space.js"></script>{% endblock %}

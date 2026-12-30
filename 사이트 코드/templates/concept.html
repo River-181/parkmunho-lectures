@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vcard %}
+{% block title %}{{ t.name }} · 박문호 아카이브{% endblock %}
+{% block main %}
+<p class="meta"><span class="badge {{ stage_class[t.stage] }}">{{ t.stage }}</span> 개념</p>
+<h1>{{ t.name }}</h1>
+{% if t.plain %}<p class="lead">{{ t.plain }}</p>{% endif %}
+{% if short %}
+<h2>짧게 보기 (30분 안)</h2>
+<ul class="list">{% for c in short %}<li>{{ vcard(c) }}</li>{% endfor %}</ul>
+{% endif %}
+<h2>이 말을 많이 하는 영상</h2>
+<p class="note">영상 {{ '{:,}'.format(total) }}편이 이 말을 제목에 쓰거나 세 번 이상 말합니다. 자막은 아직 {{ '{:,}'.format(captioned) }}편만 받았습니다. 때를 누르면 그 대목으로 갑니다.</p>
+<ol class="list">{% for c in top %}<li>{{ vcard(c) }}
+{% if c.times %}<span class="jumps">{% for x in c.times %}<a href="/v/{{ c.id }}/?t={{ x }}">{{ clock(x) }}</a>{% endfor %}</span>{% endif %}</li>{% endfor %}</ol>
+{% if not top %}<p>아직 고른 영상이 없습니다.</p>{% endif %}
+<p><a href="/library/?q={{ t.name|urlencode }}">「{{ t.name }}」 영상 모두 찾기</a></p>
+{% if friends %}
+<h2>가까이 함께 나오는 개념</h2>
+<p class="note">누르면 두 말이 함께 나온 영상과 때를 찾습니다. 뜻이 이어진다는 확인은 아닙니다.</p>
+<p class="chips">{% for f in friends %}<a href="/library/?q={{ (t.name ~ ' ' ~ f.name)|urlencode }}">{{ f.name }} <small>함께 {{ f.n }}편</small></a>{% endfor %}</p>
+{% endif %}
+<p><a href="/c/">다른 개념 보기</a></p>
+{% endblock %}

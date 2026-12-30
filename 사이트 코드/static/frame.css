@@ -1,0 +1,57 @@
+/* 모든 페이지가 함께 쓰는 틀: 머리, 자리 띠, 페이지 제목, 단추, 접는 줄, 발. 값은 tokens.css에서 가져온다 */
+@view-transition{navigation:auto}
+body{--side:clamp(20px,calc((100vw - var(--page))/2),50vw)}
+@media(min-width:761px){body{--side:max(40px,calc((100vw - var(--page))/2))}}
+
+.head{position:relative;z-index:3}
+.head .bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s5);padding:var(--s4) var(--side) var(--s3)}
+.head .brand{font:700 var(--t3)/var(--lh1) var(--serif);letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
+.head .menu{display:flex;gap:var(--s5);font-size:var(--t2)}
+.head .menu>*{padding:var(--s1) 0;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.head .menu a:hover{border-color:var(--line)}.head .menu a[aria-current]{font-weight:600;border-color:currentColor}
+
+/* 자리 띠: 다섯 방이 한 줄로 이어지고, 지금 있는 방이 넓게 열린다. 열린 칸은 페이지와 같은 색이라 그 방 안에 있는 것으로 보인다 */
+.rooms{display:flex;padding:0 var(--side);view-transition-name:rooms}
+.rooms a{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:var(--s2);height:36px;padding:0 var(--s4);background:var(--c);color:var(--on);font-size:var(--t1);text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent);transition:flex-grow var(--slow) var(--ease)}
+.rooms a+a{margin-left:-1px}.rooms a:hover b{text-decoration:underline;text-underline-offset:4px}
+.rooms b{font-weight:600}.rooms span{overflow:hidden;text-overflow:ellipsis}
+.rooms .aside{margin-left:var(--s2)}
+.rooms a[aria-current]{flex-grow:3.4;box-shadow:inset 0 0 0 2px var(--ink)}.rooms a[aria-current] b{font-size:var(--t2)}
+.rooms a[aria-current]:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:currentColor}
+
+/* 페이지 제목 */
+.ptitle{padding:var(--s7) var(--side) var(--s5)}.ptitle h1{font-size:var(--t7);line-height:1.08;margin-left:-.03em}
+.ptitle p{max-width:var(--read);margin-top:var(--s3)}
+.small{font-size:var(--t1);line-height:var(--lh2);color:var(--dim)}
+.block{padding:var(--s7) var(--side) 0}.block>h2,.h2{font-size:var(--t5);line-height:var(--lh1)}.block>h2+.small{margin-top:var(--s2)}
+/* 덩어리의 머리: 제목 하나, 오른쪽에 작은 말이나 단추 하나, 굵은 줄 하나 */
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--s1) var(--s4);padding-bottom:var(--s3);border-bottom:var(--rule)}
+/* 화면에는 안 보이고 읽어 주는 프로그램만 읽는 글자 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.act{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--s4);border:1.5px solid currentColor;font-weight:600;font-size:var(--t2);text-decoration:none}.act.full{background:var(--ink);color:var(--bg);border-color:var(--ink)}.act:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* 접는 줄: 꺾쇠(세모는 듣기에만 쓴다), 제목, 오른쪽에 작은 말. 펼친 것은 제목 아래로 들여 쓰고 세로줄로 묶는다 */
+.fold{border-top:var(--hair)}.fold:last-of-type{border-bottom:var(--hair)}
+.fold>summary,.twist>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:baseline;gap:0 var(--s2)}
+.fold>summary{padding:var(--s3) 0;font-weight:600}
+.fold>summary::-webkit-details-marker,.twist>summary::-webkit-details-marker{display:none}
+.fold>summary:before,.twist>summary:before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--quick);align-self:center;justify-self:center}
+.fold[open]>summary:before,.twist[open]>summary:before{transform:rotate(45deg)}
+.fold>summary:hover,.twist>summary:hover{text-decoration:underline;text-underline-offset:5px}.fold small,.twist small{font-weight:400;font-size:var(--t1);color:var(--dim)}
+.child{margin:0 0 var(--s5) 9px;padding:var(--s1) 0 var(--s1) 18px;border-left:2px solid var(--line)}
+
+/* 발: 사이트 전체의 지도 */
+.end{margin-top:var(--s9);padding:var(--s7) var(--side) var(--s6);border-top:var(--hair);background:var(--card);font-size:var(--t2);color:var(--ink)}
+.end .site{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s6) var(--s5)}
+.end h2{font:600 var(--t1)/var(--lh2) var(--sans);letter-spacing:0;color:var(--dim);margin-bottom:var(--s2)}
+.end li>*{display:inline-block;padding:var(--s1) 0;text-decoration:none}.end li a:hover{text-decoration:underline}
+.end .law{margin-top:var(--s7);padding-top:var(--s4);border-top:var(--hair);font-size:var(--t1);line-height:var(--lh2);color:var(--dim);display:grid;gap:var(--s1)}
+.end .law p{max-width:none;margin:0}
+
+@media(max-width:760px){
+.head .bar{gap:var(--s3);padding-top:var(--s3);flex-wrap:wrap}.head .menu{gap:var(--s4)}
+.rooms{padding:0}.rooms a{justify-content:center;padding:0 var(--s1);height:44px}.rooms span{display:none}.rooms .aside{margin-left:var(--s1)}.rooms a[aria-current]{flex-grow:1.7}
+.ptitle{padding-top:var(--s6)}.block{padding-top:var(--s6)}
+.end{margin-top:var(--s8)}.end .site{grid-template-columns:1fr 1fr}.end li>*{padding:10px 0}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.rooms a,.fold>summary:before,.twist>summary:before{transition:none}}

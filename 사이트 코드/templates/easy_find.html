@@ -1,0 +1,8 @@
+{% extends "easy_base.html" %}
+{% block title %}찾기 | 박문호 아카이브, 간단히 보기{% endblock %}
+{% block nav %}<a href="/easy/">처음으로</a>{% endblock %}
+{% block main %}<h1>찾기</h1>
+<form action="/easy/find/"><label for="q">영상 제목에 든 말을 적으세요.</label><span class="ask"><input id="q" name="q" type="search" placeholder="예: 기억"><button>찾기</button></span></form>
+<noscript><p>이 브라우저에서는 찾기를 쓸 수 없습니다. <a href="/easy/">처음 화면</a>에서 낱말이나 해를 골라 주세요.</p></noscript>
+<div id="found" role="status"></div>
+{% endblock %}

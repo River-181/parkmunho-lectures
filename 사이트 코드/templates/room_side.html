@@ -1,0 +1,76 @@
+{% extends "room_base.html" %}
+{# 곁방: 다섯 방에 자리가 없는 영상. 갈래와 근거는 src/side.py가 만들 때마다 다시 나눈다 #}
+{% from "_says.html" import says with context %}
+{% macro videos(xs) %}<ul>{% for v in xs %}<li><a href="/v/{{ v.id }}/">{{ v.neat }}</a> <span>{{ v.length }}{% if v.why %}, {{ v.why }}{% endif %}</span></li>{% endfor %}</ul>{% endmacro %}
+{% set plain = {
+ '길': '사막과 고원과 박물관을 다니며 남긴 영상이다.',
+ '역사': '강과 제국, 종교 개혁까지 사람이 지나온 이야기다.',
+ '공부': '무엇을 어떤 차례로 얼마 동안 공부할지 말한다.',
+ '말과 글씨': '말하는 법과 쓰는 법, 글씨를 남긴 도구를 다룬다.',
+ '종교와 철학': '종교와 철학의 물음을 과학 옆에 놓고 본다.'} %}
+{% set thing = {'길': '배낭', '역사': '토기', '공부': '책과 등불', '말과 글씨': '글씨 쓴 종이', '종교와 철학': '돌탑'} %}
+{% block style %}<link href="/static/inroom.css" rel="stylesheet">{% endblock %}
+{% block unsure %}{% endblock %}
+{% block title %}{{ stage }} · 박문호 아카이브{% endblock %}
+{% block main %}
+<section class="door side" id="door">
+  <div class="tell" id="intro">
+    <h1>{{ stage }}</h1>
+    {% if say %}<p class="say">{{ say }}</p>{% endif %}
+    <p class="meta">밝은 점 하나가 영상 한 편이고, 긴 영상일수록 크다. 모두 {{ '{:,}'.format(total) }}편. 문 앞의 점은 갈 방의 색이고, 흐린 점은 모양을 그린 것이다.</p>
+    <noscript><p class="meta">그림은 스크립트를 켜야 보인다. 아래에서 갈래마다 영상을 모두 볼 수 있다.</p></noscript>
+    <p class="foot jsonly"><button type="button" class="go" data-go="1">배낭부터 열어 보기</button></p>
+  </div>
+  <div class="pic" id="pic" role="group" aria-label="곁방에서 볼 것 고르기"><canvas id="side" aria-hidden="true"></canvas>
+    {% for t in things %}<button class="thing" data-name="{{ t.name }}" aria-pressed="false" aria-controls="{{ t.name }}"><span>{{ t.name }}</span><small>{{ t.n }}편</small></button>{% endfor %}
+    <button class="thing" data-name="갈 곳" aria-pressed="false" aria-controls="갈 곳"><span>다섯 방으로 갈 것</span><small>{{ '{:,}'.format(nwait) }}편</small></button>
+    <button class="thing" data-name="모름" aria-pressed="false" aria-controls="모름"><span>아직 모름</span><small>{{ '{:,}'.format(lost.n) }}편</small></button>
+  </div>
+  <div class="tell" id="parts">
+    {% for t in things %}<article class="part" id="{{ t.name }}" data-panel="{{ t.k }}">
+      <div class="rhead"><h2>{{ t.name }}</h2><a href="#전부-{{ t.k }}">{{ t.n }}편 모두 보기</a></div>
+      <p class="say">{{ plain[t.name] }}</p>
+      {% if t.moments %}{{ says(t.moments) }}{% else %}<p>아직 고른 대목이 없다.</p>{% endif %}
+      <p class="foot jsonly"><button type="button" class="go" data-go="{{ loop.index + 1 }}">{% if not loop.last %}{{ thing[loop.nextitem.name] }}{{ {'역사': '를', '공부': '을', '말과 글씨': '를', '종교와 철학': '을'}[loop.nextitem.name] }} 보기{% else %}문 앞에 선 영상 보기{% endif %}</button><button type="button" class="out" data-go="0">방 전체로</button></p>
+      {% if t.name == '공부' %}<p class="foot"><a href="/room/뇌/#공부법">뇌의 방에 있는 공부법</a></p>{% endif %}
+    </article>{% endfor %}
+    <article class="part" id="갈 곳" data-panel="5">
+      <div class="rhead"><h2>다섯 방으로 갈 것</h2><p class="small">{{ '{:,}'.format(nwait) }}편</p></div>
+      <p class="say">다섯 방으로 갈 것 같은 영상이다.</p>
+      <p class="about">제목이나 자막의 낱말, 같은 강의의 다른 편을 보고 어림했다. 아직 확인하지 않아서 옮기지 않고 문 앞에 세워 두었다.</p>
+      <ul class="gates">{% for w in wait %}<li class="s{{ w.k }}"><a href="#문-{{ w.k }}"><b>{{ w.name }}</b> {{ w.n }}편</a></li>{% endfor %}</ul>
+      <p class="foot jsonly"><button type="button" class="go" data-go="7">떠다니는 먼지 보기</button><button type="button" class="out" data-go="0">방 전체로</button></p>
+    </article>
+    <article class="part" id="모름" data-panel="6">
+      <div class="rhead"><h2>모름</h2><a href="#모두-모름">{{ lost.n }}편 모두 보기</a></div>
+      <p class="say">무슨 이야기인지 아직 알 수 없는 영상이다.</p>
+      <p class="about">{{ lost.n }}편 가운데 {{ lost.mute }}편은 자막을 받지 못했고 제목으로도 알 수 없다. 나머지 {{ lost.n - lost.mute }}편은 자막이 있어도 한쪽으로 기운 낱말이 모자란다. 길이를 더하면 {{ lost.hours }}시간이다.</p>
+      <p class="foot jsonly"><button type="button" class="go" data-go="1">배낭부터 다시 보기</button><button type="button" class="out" data-go="0">방 전체로</button></p>
+    </article>
+  </div>
+</section>
+<p id="live" class="sr" aria-live="polite"></p><div id="tip" aria-hidden="true"></div>
+
+<section class="block all"><div class="rhead"><h2>곁방에 있는 {{ '{:,}'.format(total) }}편</h2><p class="small">긴 영상부터</p></div>
+{% for t in things %}<details class="fold" id="전부-{{ t.k }}"><summary><span><b>{{ t.name }}</b> {{ t.n }}편</span></summary><div class="child">{{ videos(t.list) }}</div></details>{% endfor %}
+<h3>다섯 방으로 갈 것 같은 영상</h3>
+{% for w in wait %}<details class="fold" id="문-{{ w.k }}"><summary><span><b>{{ w.name }}</b> {{ w.n }}편</span></summary><div class="child"><p><a href="{{ w.href }}">{{ w.name }}의 방으로</a></p>{{ videos(w.list) }}</div></details>{% endfor %}
+<h3>아직 모르는 영상</h3>
+<details class="fold" id="모두-모름"><summary><span><b>모름</b> {{ lost.n }}편</span></summary><div class="child">{{ videos(lost.list) }}</div></details></section>
+
+<section class="block"><div class="rhead"><h2>이 방과 이어진 이야기</h2><p class="small">다섯 방으로 갈 것 같은 {{ '{:,}'.format(nwait) }}편</p></div></section>
+<nav class="next five" aria-label="이 방과 이어진 다섯 방">{% for w in wait %}<section class="s{{ w.k }}"><canvas data-shape="{{ w.k }}" aria-hidden="true"></canvas>
+<p class="way">갈 것 같은 영상 {{ '{:,}'.format(w.n) }}편</p><h2>{{ w.name }}</h2>
+{% if w.name == '뇌' %}<p class="cross">곁방의 「공부」와 이어지는<br><a href="/room/뇌/#공부법">공부법</a></p>{% endif %}
+<p class="enter"><a class="act" href="{{ w.href }}">{{ w.name }}의 방으로</a></p></section>{% endfor %}</nav>
+<script type="application/json" id="dots">{{ dots|safe }}</script>
+{% endblock %}
+{% block foot %}<details class="fold how"><summary>이 글은 어떻게 썼나 {% if unsure %}<small>사람이 확인하지 않은 글이 있다</small>{% elif gemini %}<small>AI만 검토한 글이 있다</small>{% endif %}</summary><div class="child">
+<p>대목 앞의 시각은 영상 속 위치다. 글은 이 사이트가 썼고 박사의 말 그대로가 아니다.</p>
+{% if unsure %}<p><b>확인 전 미리보기</b> 방의 한 줄, 영상을 고른 까닭, 대목의 말, 줄인 제목은 사람이 아직 확인하지 않았다.</p>{% elif gemini %}<p><b>검토 중인 글</b> 대목의 말과 줄인 제목은 AI가 자막과 맞춰 검토했고, 사람이 하나씩 확인한 것은 아니다.</p>{% endif %}
+<p>다섯 방의 개념이 늘어 자리가 생기면 그 영상은 곁방에서 빠지고 그 방으로 간다. 방이 어림된 영상은 아직 확인하지 않아 옮기지 않았다.</p>
+<p>곁방은 우주에서 의식까지 이어지는 다섯 방의 여섯째 단계가 아니라, 그 줄 옆에 붙은 방이다. 이름과 갈래는 이 사이트가 붙였고 박문호 박사가 정한 것이 아니다.</p>
+<p>갈래는 제목을 먼저 보고, 제목으로 모르면 자막의 낱말을 세고, 그래도 모르면 같은 강의의 다른 편을 보고 컴퓨터가 나누었다. 자막이 있는 영상에서 160편을 뽑아 제목과 자막 한 대목을 읽어 보니 151편이 맞았다. 그래서 틀린 자리에 있는 영상도 있다.</p>
+<p>다른 채널에 다시 올라온 같은 영상 {{ folded }}편은 접어서 세지 않았고, 다른 사람이 만든 영상도 뺐다. 여럿이 모여 발표한 영상에는 박문호 박사가 아닌 사람의 말도 있다. 그림의 물건은 갈래를 나타내려고 고른 것이고 실제 물건을 보고 그린 것이 아니다.</p>
+<p>공부와 역사에 대한 말은 박문호 박사의 경험과 의견이 섞여 있어서, 지금의 연구와 다를 수 있다.</p></div></details>{% endblock %}
+{% block script %}<script src="/static/brain.js"></script><script src="/static/side.js"></script>{% endblock %}

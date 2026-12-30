@@ -1,0 +1,17 @@
+{% extends "room_base.html" if rooms else "base.html" %}
+{% block title %}{{ w.title }} · 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/library.css" rel="stylesheet"><link href="/static/lectures.css" rel="stylesheet">{% endblock %}
+{% block unsure %}{% endblock %}
+{% block main %}<div class="bundle">
+{% set chans = eps|map(attribute='channel')|unique|list %}{% set whats = eps|map(attribute='what')|select|unique|list %}
+<section class="ptitle"><h1>{{ w.title }}</h1>
+<p class="small">{{ kind(w.type) }}, {{ w.outlet }}{% if chans|length == 1 and chans[0] != w.outlet %}, {{ chans[0] }}{% endif %}{% if whats|length == 1 %}, 날짜는 {{ whats[0] }}{% endif %}{% if w.date %}, {{ w.date }}{% endif %}, 영상 {{ eps|length }}편{% if w.owner != '직접' %} · <b>다른 사람이 만든 것</b>{% endif %}</p>
+<p class="acts"><a class="act full" href="/v/{{ eps[0].id }}/">1편부터 보기</a>{% if w.link %}<a class="act" href="{{ w.link }}">{% if w.link_kind == '원본' %}원본 보기{% else %}근거 보기{% endif %}</a>{% endif %}</p></section>
+<section class="block">{% for name, es in groups %}
+{% if groups|length > 1 %}<div class="rhead"><h2>{{ name }}</h2><p class="small">{{ es|length }}편</p></div>{% endif %}
+<ol class="eps">{% for c in es %}<li class="row ep"><span class="k">{{ c.n }}편</span><span><a class="t-link" href="/v/{{ c.id }}/">{{ c.neat }}</a>{% if chans|length > 1 or c.owner != '직접' %}<small>{% if chans|length > 1 %}{{ c.channel }}{% endif %}{% if c.owner != '직접' %} <b>다른 사람이 만든 것</b>{% endif %}</small>{% endif %}</span><span class="f">{% for n in c.concepts %}<i>{{ n }}</i>{% endfor %}</span><span class="z">{{ c.length }}</span><span class="d">{{ (c.date or '날짜 모름')|replace('-', '.') }}{% if whats|length > 1 and c.what %} {{ c.what }}{% endif %}</span></li>{% endfor %}</ol>
+{% endfor %}
+{% if folded %}<p class="small note">다른 채널에 다시 올라온 같은 영상 {{ folded }}편은 접었다.</p>{% endif %}
+<p class="small outs">{% if w.type == '본인 강의' %}<a href="/series/">다른 회와 강 보기</a> · {% endif %}<a href="/library/">자료실로</a></p>
+<details class="fold how"><summary>이 글은 어떻게 썼나</summary><div class="child"><p>차례는 강의 번호와 재생목록을 보고 컴퓨터가 정한 것이라 틀릴 수 있다.</p>{% if unsure %}<p>{{ unsure_say or '방의 한 줄, 영상을 고른 까닭, 대목의 말, 줄인 제목은 사람이 아직 확인하지 않았다.' }}</p>{% endif %}</div></details></section>
+</div>{% endblock %}

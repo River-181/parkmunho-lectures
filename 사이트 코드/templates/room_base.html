@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko" class="k{{ k }}" data-rooms>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}박문호 아카이브{% endblock %}</title>
+{% block meta %}<meta name="description" content="우주에서 의식까지 하나로 꿰어 설명하는 사람, 박문호의 영상과 글을 모은 곳">{% endblock %}
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="/static/palette.css" rel="stylesheet">
+<link href="/static/room.css" rel="stylesheet">
+<link href="/static/tokens.css" rel="stylesheet">
+{% block style %}{% endblock %}<link href="/static/frame.css" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="head">
+  <div class="bar"><a class="brand" href="/">박문호 아카이브</a>
+  <nav class="menu" aria-label="주 메뉴">{% for w, u in (('개념', '/c/'), ('강의', '/series/'), ('자료실', '/library/'), ('박문호', '/person/')) %}<a href="{{ u }}"{% if menu is defined and menu == w %} aria-current="{{ 'page' if here is none else 'true' }}"{% endif %}>{{ w }}</a>{% endfor %}<a href="/easy/">간단히 보기</a></nav></div>
+  <nav class="rooms" aria-label="다섯 방과 곁방">{% for st in stages %}<a class="{{ stage_class[st] }}" href="{{ room_link(st) }}"{% if loop.index == k and here is not none %} aria-current="{{ 'page' if here else 'true' }}"{% endif %}><b>{{ st }}</b>{% if loop.index == k and here is not none %}<span>{% block spot scoped %}{% endblock %}</span>{% endif %}</a>{% endfor %}<a class="aside s6" href="/room/곁방/"{% if k == 6 %} aria-current="{{ 'true' if v is defined else 'page' }}"{% endif %}><b>곁방</b>{% if k == 6 %}<span>{{ self.spot() }}</span>{% endif %}</a></nav>
+</header>
+{% block unsure %}{% if unsure %}<p class="unsure"><b>확인 전 미리보기</b> {{ unsure_say or '방의 한 줄, 영상을 고른 까닭, 대목의 말, 줄인 제목은 사람이 아직 확인하지 않았다.' }}</p>{% endif %}{% endblock %}
+<main id="main">{% block main %}{% endblock %}</main>
+<footer class="end">{% block foot %}{% endblock %}
+<nav class="site" aria-label="사이트 전체">
+  <section><h2>방</h2><ul>{% for st in stages %}<li><a href="{{ room_link(st) }}">{{ st }}</a></li>{% endfor %}<li><a href="/room/곁방/">곁방</a></li></ul></section>
+  <section><h2>개념</h2><ul><li><a href="/c/">물음에서 시작하기</a></li><li><a href="/c/#all">모든 개념</a></li><li><a href="/map/">이어진 지도</a></li></ul></section>
+  <section><h2>강의</h2><ul><li><a href="/series/">어디서 시작할까</a></li><li><a href="/series/#{{ '137억년 우주의 진화'|urlencode }}">137억년 우주의 진화</a></li><li><a href="/series/#{{ '특별한 뇌과학'|urlencode }}">특별한 뇌과학</a></li></ul></section>
+  <section><h2>자료실</h2><ul><li><a href="/library/?view=sky">펼쳐 보기</a></li><li><a href="/library/?view=shelf">책꽂이</a></li><li><a href="/library/?view=list">목록</a></li><li><a href="/library/all/">글로 된 전체 목록</a></li><li><a href="/my/">담아 둔 것</a></li></ul></section>
+  <section><h2>알아보기</h2><ul><li><a href="/person/">박문호는 어떤 사람인가</a></li><li><a href="/about/">이 사이트는</a></li><li><a href="/easy/">간단히 보기</a></li></ul></section>
+</nav>
+<div class="law"><p>개인이 만든 사이트이며 박문호 박사와 박자세의 공식 사이트가 아니다. 영상과 글은 원래 올린 곳으로 연결한다.</p><p>영상과 책의 권리는 만든 사람과 올린 곳에 있다.</p></div></footer>
+{% block script %}{% endblock %}
+</body>
+</html>

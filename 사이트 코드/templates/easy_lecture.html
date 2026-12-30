@@ -1,0 +1,6 @@
+{% extends "easy_base.html" %}
+{% block title %}{{ l.course }} 제{{ l.hoe }}회 | 박문호 아카이브, 간단히 보기{% endblock %}
+{% block main %}<h1>{{ l.course }} 제{{ l.hoe }}회</h1>
+<p class="lead">{% if l.year %}{{ l.year }}년 강의, {% endif %}{{ l.gangs|length }}강, 모두 {{ l.hours }}시간입니다.{% if l.say %} {{ l.say }}{% endif %}</p>
+<ol class="gangs">{% for g in l.gangs %}<li><span>{{ g.g }}강</span><div><a href="{{ tube(g.vids[0]) }}">{{ g.topic }}</a>{% if g.vids|length > 1 %}<small class="next">이어서{% for v in g.vids[1:] %} <a href="{{ tube(v) }}">{{ loop.index + 1 }}편</a>{% endfor %}</small>{% endif %}</div><small>{{ short(g.len) }}</small></li>{% endfor %}</ol>
+{% endblock %}

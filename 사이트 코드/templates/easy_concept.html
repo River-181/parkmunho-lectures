@@ -1,0 +1,14 @@
+{% extends "easy_base.html" %}
+{% from "easy_base.html" import video with context %}
+{% block title %}{{ t.name }} | 박문호 아카이브, 간단히 보기{% endblock %}
+{% block main %}<h1>{{ t.name }}</h1>
+<p class="lead">{{ t.plain.rstrip('.') }}.</p>
+{% if three %}<section class="part"><h2>먼저 들을 대목</h2>
+<ul class="cues">{% for c in three %}<li><p>{{ c.say }}</p><a href="{{ tube(c.v, c.t) }}">{{ spoken(c.t) }}부터 듣기</a><small>{{ c.title }}</small></li>{% endfor %}</ul></section>{% endif %}
+{% if most %}<section class="part"><h2>이 말을 많이 하는 영상</h2>
+<ul>{% for c in most %}{{ video(c) }}{% endfor %}</ul></section>{% endif %}
+{% if lecs %}<section class="part"><h2>길게 다룬 강의</h2>
+<ul>{% for l, g in lecs %}<li class="vid"><a href="{{ tube(g.vids[0]) }}">{{ g.topic }}</a><small>{{ l.course }} 제{{ l.hoe }}회 {{ g.g }}강{% if l.year %}, {{ l.year }}년{% endif %}, {{ short(g.len) }}</small></li>{% endfor %}</ul></section>{% endif %}
+<section class="part"><h2>{{ t.stage }}의 다른 낱말</h2>
+<ul class="names">{% for n in mates if n != t.name %}<li><a href="/easy/c/{{ n }}/">{{ n }}</a></li>{% endfor %}</ul></section>
+{% endblock %}

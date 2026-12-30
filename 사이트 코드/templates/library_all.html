@@ -1,0 +1,9 @@
+{% extends "room_base.html" if rooms else "base.html" %}
+{% block title %}글로 된 전체 목록 · 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/library.css" rel="stylesheet">{% endblock %}
+{% block main %}<div class="plain-page">
+<h1>글로 된 전체 목록</h1>
+<p>자료 {{ '{:,}'.format(rows|length) }}건을 새것부터 한 장에 적었습니다. 여러 편짜리 강의는 한 줄입니다. 낱말로 찾으려면 <a href="/library/">자료실</a>로 가세요.</p>
+<ul class="list">{% for r in rows %}<li>{% if r.href %}<a class="t-link" href="{{ r.href }}">{{ r.title }}</a>{% else %}<span class="t-link">{{ r.title }}</span>{% endif %}<span class="meta">{{ r.meta }}</span></li>
+{% endfor %}</ul>
+</div>{% endblock %}

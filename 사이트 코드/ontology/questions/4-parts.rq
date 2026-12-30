@@ -1,0 +1,7 @@
+# 원자가 모여 무엇까지 되나 (부분을 따라 끝까지)
+PREFIX pm: <https://example.org/parkmunho/ontology#>
+PREFIX id: <https://example.org/parkmunho/id/concept/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT DISTINCT ?what { id:원자 pm:partOf+ ?x . ?x skos:prefLabel ?what } ORDER BY ?what

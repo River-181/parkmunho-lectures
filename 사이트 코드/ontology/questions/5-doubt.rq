@@ -1,0 +1,7 @@
+# 다시 볼 말은 무엇이고 왜 그런가
+PREFIX pm: <https://example.org/parkmunho/ontology#>
+PREFIX id: <https://example.org/parkmunho/id/concept/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?says ?why { ?c pm:sentence ?says ; skos:editorialNote ?why }

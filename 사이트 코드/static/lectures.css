@@ -1,0 +1,61 @@
+/* 강의(/series/)와 묶음(/w/). 값은 tokens.css. 차례: 제목 → 어디서 시작할까 → 회마다 한 줄, 강마다 한 칸인 표 */
+html:not(.js) .jsonly{display:none}
+.lec .ptitle h1,.bundle .ptitle h1{font-size:var(--t6)}.lec .ptitle .small,.bundle .ptitle .small{margin-top:var(--s2)}
+.lec .block{padding-top:var(--s6)}.lec .rhead h2,.bundle .rhead h2{font-size:var(--t4);line-height:var(--lh1)}.lec .rhead{margin-bottom:var(--s4)}
+.lec .rhead h3{font-size:var(--t4);line-height:var(--lh1)}
+/* 밑줄은 글 속 링크에만. 목록과 단추는 올렸을 때 */
+.lec .hear,.lec .starts .list,.lec .bits a,.lec .rest a,.lec .cs a,.lec .where a,.lec .tp>a{text-decoration:none}
+.lec .hear:hover,.lec .starts .list:hover,.lec .bits a:hover,.lec .rest a:hover,.lec .cs a:hover,.lec .where a:hover,.lec .tp>a:hover{text-decoration:underline;text-underline-offset:4px}
+/* 강 색. 어두운 바탕에서 칸이 보이게 방 색보다 밝게 */
+.lec .s1{--c:#5a4bc4;--on:#f6f0ff}.lec .s2{--c:#0d6a94;--on:#ecfaff}.lec .s3{--c:#23805f;--on:#fff}.lec .s4{--c:#eab5a6;--on:#3d0c22}.lec .s5{--c:#e6edf7;--on:#16184a}
+
+/* 시작할 곳 셋: 같은 줄에 같은 정보 */
+.starts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(6,auto);gap:0 var(--s6)}
+.starts li{display:grid;grid-row:span 6;grid-template-rows:subgrid;align-content:start;row-gap:var(--s2)}
+.starts h3{font-size:var(--t3)}.js .starts .hear.more{display:none}.starts .of{font-weight:600}.starts .num,.starts .why{font-size:var(--t1);line-height:var(--lh2)}.starts .num{color:var(--dim)}
+.starts .acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.starts .acts .list{font-size:var(--t1);text-underline-offset:4px}
+.ribbon,.cells{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2px}
+.ribbon{height:24px}.ribbon i{background:var(--c)}.gap{box-shadow:none;border:1px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s5)}.swatches{display:grid;grid-template-columns:repeat(5,64px);gap:2px}.swatches i{padding:var(--s1) 0;text-align:center;background:var(--c);color:var(--on);font:600 var(--t1)/var(--lh2) var(--sans)}
+.course{padding-top:var(--s6);scroll-margin-top:var(--s4)}
+
+/* 회 한 줄 */
+.year{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 var(--s3);align-items:stretch;padding:var(--s1) 0;scroll-margin-top:var(--s3)}
+summary.year{cursor:pointer;list-style:none}summary.year::-webkit-details-marker{display:none}
+.year .y{display:grid;align-content:start;padding-top:var(--s1)}.year .y b{font:700 var(--t3)/var(--lh1) var(--serif);letter-spacing:-.03em}.year .y small{font-size:var(--t1);line-height:var(--lh2);color:var(--dim)}
+.year .y b:after{content:"";display:inline-block;margin-left:var(--s2);width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--quick)}
+.solo .y b:after{display:none}.hoe[open]>.year .y b:after{transform:rotate(45deg)}summary.year:hover .y b{text-decoration:underline;text-underline-offset:5px}
+.cell{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:44px;padding:var(--s1) 2px;background:var(--c);color:var(--on);line-height:var(--lh1)}
+.cell b{font-size:var(--t1);font-weight:600;text-align:center;font-variant-numeric:tabular-nums}.cell>span{display:none;font-size:var(--t1);letter-spacing:-.04em;word-break:keep-all;overflow-wrap:anywhere}
+.cell.gap{background:none;color:var(--dim)}.cell:not(.gap):hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.bits a,.rest a,.cs a,.where a{display:inline-block;padding:2px var(--s2);border:var(--hair)}
+.bits{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:var(--s1) var(--s2);border-block:1px dashed var(--line);padding:var(--s1) var(--s3);font-size:var(--t1)}
+
+/* 펼친 회: 그 줄의 자식 */
+.hoe[open]>summary{background:var(--card)}
+.hoe .inside{margin:0 0 var(--s5) var(--s5);padding:var(--s2) 0 var(--s2) var(--s5);border-left:2px solid var(--ink)}
+.inside .say{margin-top:0;max-width:var(--read);font:400 var(--t2)/var(--lh2) var(--sans);letter-spacing:0;margin-bottom:var(--s3)}.inside .rest{margin-top:var(--s3)}.rest a{margin:0 var(--s1) var(--s1) 0}
+.inside li{display:grid;grid-template-columns:6px 44px minmax(0,1fr) 96px 104px 128px 64px;gap:0 var(--s3);align-items:baseline;border-top:var(--hair);padding:var(--s2) 0;scroll-margin-block:var(--s7)}
+.inside li i{align-self:stretch;background:var(--c)}.inside .n,.inside .day,.inside .d,.inside label{font-size:var(--t1);font-variant-numeric:tabular-nums}.inside .day,.inside .d{color:var(--dim);text-align:right;white-space:nowrap}
+.inside .tp{font-weight:600}.inside .tp small{font-weight:400;font-size:var(--t1);color:var(--dim);margin-left:var(--s2)}.inside .cs{display:inline-flex;flex-wrap:wrap;gap:var(--s1);margin-left:var(--s3);font-weight:400;font-size:var(--t1)}
+.inside .go1{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s3)}.inside .go1 .hear.more{font-size:var(--t1)}.inside .go1 .hear.more:before{display:none}
+.inside label{display:flex;gap:var(--s2);align-items:center;white-space:nowrap}.inside li.hit{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+
+.check{margin-bottom:var(--s4)}.where{display:grid;grid-template-columns:160px minmax(0,1fr);gap:var(--s2);align-items:baseline;border-top:var(--hair);padding:var(--s2) 0}.where span{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.after{font-size:var(--t1)}.after .how{margin-top:var(--s5)}.how .child p{max-width:var(--read);font-size:var(--t1);line-height:var(--lh2);margin-bottom:var(--s2)}
+
+/* 묶음: 자료실 목록 줄(.row)과 같은 꼴 */
+.bundle .ptitle h1{max-width:28em;line-height:var(--lh1)}.bundle .acts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}.bundle .block{padding-top:0}.bundle .eps{border-top:var(--rule)}.bundle .rhead+.eps{border-top:0}.bundle .rhead{margin-top:var(--s6)}
+.bundle .row{grid-template-columns:56px minmax(0,1fr) minmax(0,200px) 96px 136px}.bundle .row small{display:block}
+.bundle .row .f{display:flex;flex-wrap:wrap;gap:var(--s1)}.bundle .row .f i{font-style:normal;padding:0 var(--s2);border:var(--hair)}
+.bundle .note{margin-top:var(--s4)}.bundle .outs{margin-top:var(--s3)}.bundle .how{margin-top:var(--s5)}
+
+@media(min-width:1180px){.cell>span{display:block}.cell{padding:var(--s1) 2px 6px 3px}.cell b{text-align:left;opacity:.8}.key .narrow{display:none}}
+@media(max-width:900px){.starts{display:block}.starts li{display:grid;grid-template-rows:none;margin-bottom:var(--s6)}
+.inside li{grid-template-columns:6px 40px minmax(0,1fr) auto auto}.inside li i{grid-row:1/span 3}.inside .tp{grid-column:3/-1}.inside .day{grid-column:3;grid-row:2;text-align:left}.inside .d{grid-column:4/-1;grid-row:2}.inside .go1{grid-column:3/span 2;grid-row:3;padding-top:var(--s2)}.inside label{grid-column:5;grid-row:3}}
+@media(max-width:760px){.year{grid-template-columns:minmax(0,1fr);gap:var(--s1);padding:var(--s2) 0}.year .y{display:flex;align-items:baseline;gap:var(--s3);padding:0}
+.cells{gap:1px}.cell{padding:var(--s1) 0;letter-spacing:-.04em}.hoe .inside{margin-left:var(--s2);padding-left:var(--s3)}
+.where{grid-template-columns:minmax(0,1fr)}.swatches{grid-template-columns:repeat(5,56px)}}
+@media(max-width:1000px){.bundle .row{grid-template-columns:44px minmax(0,1fr) auto;gap:var(--s1) var(--s3)}.bundle .row .k,.bundle .row small{display:block}.bundle .row .f{grid-column:2/-1}.bundle .row .d{grid-column:2;text-align:left}.bundle .row .z{grid-column:3;grid-row:3}.bundle .row .d{grid-row:3}}
+@media(prefers-reduced-motion:reduce){.year .y b:after{transition:none}}

@@ -1,0 +1,86 @@
+{% extends "room_base.html" if rooms else "base.html" %}
+{% from "_macros.html" import vcard %}
+{% block title %}자료실 · 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/shelf.css" rel="stylesheet"><link href="/static/sheet.css" rel="stylesheet"><link href="/static/ask.css" rel="stylesheet"><link href="/static/library.css" rel="stylesheet">{% endblock %}
+{% macro divided() %}<p class="note">주제는 제목과 자막의 낱말로 컴퓨터가 나눈 것이라 틀릴 수 있다. 자막이 없고 제목으로도 모르는 것은 「{{ left.name }}」에 있다.{% if rooms and folded %} 다른 채널에 다시 올라온 같은 영상 {{ folded }}편은 접고 한 번만 보인다.{% if hidden %} 다른 사람이 만든 영상 {{ hidden }}편은 「거르기」에서 켜야 보인다.{% endif %}{% endif %}</p>{% endmacro %}
+{% macro filters() %}<div class="filters">
+  <label>종류 <select id="f-type"><option value="">모두</option>{% for t, n in types %}<option value="{{ t }}">{{ t }} ({{ n }})</option>{% endfor %}</select></label>
+  <label>해 <select id="f-year"><option value="">모두</option>{% for y in years %}<option>{{ y }}</option>{% endfor %}{% if unknown %}<option value="?">날짜 모름</option>{% endif %}</select></label>
+  <label>주제 <select id="f-stage"><option value="">모두</option>{% for s in stages %}<option>{{ s }}</option>{% endfor %}<option value="?">{{ left.name }}</option></select></label>
+  <label>길이 <select id="f-length"><option value="">모두</option><option>30분 안</option><option>1시간쯤</option><option>길게</option></select></label>
+  <label class="check"><input type="checkbox" id="f-other"> 다른 사람이 만든 것도 보기 ({{ others }}건)</label>
+  {% if lists %}<label class="check"><input type="checkbox" id="f-rec"> 추천 도서 목록도 보기 ({{ lists }}건)</label>{% endif %}
+</div>{% endmacro %}
+{% block main %}
+<noscript><style>.js-only{display:none!important}#picks{display:block!important}</style></noscript>
+{% if rooms %}
+<div class="libtop">
+  <div><h1>자료실</h1><p class="small">자료 {{ '{:,}'.format(total) }}건, 영상 {{ '{:,}'.format(nvideos) }}편</p></div>
+  <div class="ask1 js-only"><form id="search" role="search"><input id="q" type="search" placeholder="낱말이나 물음을 적는다" aria-label="제목, 채널, 개념으로 찾기" autocomplete="off"></form>
+  <p class="try small">예: {% for w in ('꿈은 왜 꾸나', '기억은 어디에 저장되나', '소행성') %}<a href="/library/?q={{ w|urlencode }}">{{ w }}</a>{% endfor %}</p></div>
+</div>
+<div class="bar2 js-only">
+<div id="ways" role="group" aria-label="보는 방법">
+  <button type="button" value="sky" aria-pressed="false"><i class="ic-sky" aria-hidden="true"></i>펼쳐 보기</button>
+  <button type="button" value="shelf" aria-pressed="false"><i class="ic-shelf" aria-hidden="true"></i>책꽂이</button>
+  <button type="button" value="list" aria-pressed="false"><i class="ic-list" aria-hidden="true"></i>목록</button>
+</div>
+<details class="twist for" data-for="shelf" hidden><summary><span>책꽂이 읽는 법</span></summary><ul class="legend">
+  <li><i class="lg w" aria-hidden="true"><b></b><b></b><b></b></i><span>두께는 길이. 1시간 안, 10시간 안, 그보다 긴 것</span></li>
+  <li><i class="lg s" aria-hidden="true"><b></b></i><span>맨 위의 수는 몇 회 강좌인지</span></li>
+  <li><span>맨 아래는 나온 해. 여러 편짜리 한 질이면 몇 편인지</span></li>
+  <li><i class="lg f" aria-hidden="true"><b></b></i><span>표지가 보이면 먼저 볼 대표작</span></li>
+</ul></details>
+<details class="twist" id="sift"><summary><span>거르기</span></summary>{{ filters() }}</details>
+</div>
+{% else %}
+<h1>자료실</h1>
+<form id="search" class="js-only" role="search"><input id="q" type="search" placeholder="제목, 채널, 개념으로 찾기 (예: 수소, 꿈, 양자역학 원자)" aria-label="제목, 채널, 개념으로 찾기" autocomplete="off"></form>
+<p class="total">자료 {{ '{:,}'.format(total) }}건, 영상 {{ '{:,}'.format(nvideos) }}편. 직접 한 것과 남이 만든 것을 나눠 적습니다.</p>
+<div class="tools js-only">{{ filters() }}</div>
+{% endif %}
+{% if not rooms %}{{ divided() }}{% endif %}
+<p id="broken" hidden>자료를 불러오지 못했습니다. 새로 고치거나 <a href="/library/all/">글로 된 전체 목록</a>을 보세요.</p>
+
+{% if rooms %}<div id="answers" aria-live="polite" hidden></div>{% endif %}
+<section id="found" hidden>
+  <div id="hints"></div>
+  <p id="count" class="meta" aria-live="polite"></p>
+  <p id="hidden-ones" hidden></p>
+  <ul id="results" class="list"></ul>
+  <button id="more" hidden>더 보기</button>
+  <div id="no-result" hidden>
+    <p><b id="empty-word"></b>에 맞는 것을 찾지 못했습니다. 낱말을 줄이거나 아래에서 골라 보세요. <button type="button" id="loosen" class="loosen" hidden>고른 조건 모두 풀기</button></p>
+    <p class="chips">{% for st, ts in groups %}{% for t in ts %}<a href="/c/{{ t.name }}/">{{ t.name }}</a>{% endfor %}{% endfor %}</p>
+    <ul class="list">{% for p in picks[:4] %}<li>{{ vcard(p) }}</li>{% endfor %}</ul>
+    <p><a href="/library/{{ '?view=list' if rooms }}">대표작 모두 보기</a></p>
+  </div>
+</section>
+
+{% if rooms %}
+<p id="nothing" hidden>이 조건에 맞는 것이 없습니다. <button type="button" class="loosen">고른 조건 모두 풀기</button></p>
+<div id="sky" hidden></div>
+<div id="shelf" hidden></div>
+<script type="application/json" id="left">{{ left|tojson }}</script>
+<script type="application/json" id="covers">{{ covers|tojson }}</script>
+{% endif %}
+{% if picks %}
+<section id="picks"{% if rooms %} hidden{% endif %}>
+{% if rooms %}{% macro face(p, i) %}<li class="{{ stage_class[p.stage] }}"><span class="badge">{{ p.stage }}, {{ p.length }}</span><a class="t-link" href="/v/{{ p.id }}/">{{ covers[i].title }}</a>{% if p.why %}<span>{{ p.why }}</span>{% endif %}</li>{% endmacro %}
+<div class="rhead"><h2>먼저 볼 것</h2><p class="small">{{ picks|length }}편</p></div>
+<ul class="cards">{% for p in picks[:4] %}{{ face(p, loop.index0) }}{% endfor %}</ul>
+{% if picks|length > 4 %}<details class="fold"><summary>나머지 {{ picks|length - 4 }}편</summary><ul class="cards">{% for p in picks[4:] %}{{ face(p, loop.index0 + 4) }}{% endfor %}</ul></details>{% endif %}
+{% else %}<h2>먼저 볼 {{ picks|length }}편</h2>
+<ul class="cards">{% for p in picks %}<li class="{{ stage_class[p.stage] }}"><span class="badge">{{ p.stage }}</span>{{ vcard(p) }}{% if p.why %}<span>{{ p.why }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}
+<section id="all">
+{% if rooms %}<div class="rhead"><h2>전체</h2><p id="all-count" class="meta" aria-live="polite"></p></div>
+<p class="cols js-only" aria-hidden="true"><span></span><span>종류</span><span>제목</span><span>낸 곳</span><span>날짜</span><span>길이</span></p>{% else %}<h2>전체</h2><p id="all-count" class="meta" aria-live="polite"></p>{% endif %}
+<ul id="rows" class="list"><noscript>{% for r in first %}<li>{% if r.href %}<a class="t-link" href="{{ r.href }}">{{ r.title }}</a>{% else %}<span class="t-link">{{ r.title }}</span>{% endif %}<span class="meta">{{ r.meta }}</span></li>{% endfor %}</noscript></ul>
+<button id="all-more" hidden>더 보기</button>
+<noscript><p>새것 {{ first|length }}건입니다. <a href="/library/all/">전체 {{ '{:,}'.format(total) }}건 모두 보기</a> · <a href="/c/">개념에서 고르기</a></p></noscript>
+</section>
+{% if rooms %}<details class="fold how"><summary>이 자료실은 어떻게 나눴나</summary><div class="child">{{ divided() }}{% if covers|selectattr('draft')|list %}<p class="note">표지의 줄인 제목은 사람이 아직 확인하지 않았다.</p>{% endif %}</div></details>{% endif %}
+{% endblock %}
+{% block script %}<script src="/static/library-state.js"></script>{% if rooms %}<script src="/static/shelf.js"></script><script src="/static/sky.js"></script><script src="/static/sheet.js"></script><script src="/static/ask.js"></script>{% endif %}<script src="/static/library.js"></script>{% endblock %}

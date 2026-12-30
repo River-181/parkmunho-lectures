@@ -1,0 +1,95 @@
+/* 개념(/c/)과 지도(/map/): 같은 머리, 같은 보기 단추, 같은 이름과 색. 크기와 간격은 tokens.css */
+body{overflow-x:clip}html:not(.js) .jsonly{display:none}
+
+/* 덩어리 머리(.rhead, frame.css): 제목 하나, 오른쪽에 작은 말이나 단추, 굵은 줄 하나. 페이지 제목 44 → 덩어리 제목 22 → 항목 16 → 작은 말 14 */
+.rhead h2,.rhead h3{font-size:var(--t4);line-height:var(--lh1)}
+/* 두 화면의 머리. 보기 단추는 자료실의 것과 같은 모양이고 굵은 줄 위에 얹는다 */
+.chead{margin:0 var(--side);padding:var(--s6) 0 0;align-items:flex-end}
+.chead h1{font-size:var(--t6);line-height:var(--lh1);padding-bottom:var(--s2)}
+.modes{display:flex;gap:var(--s5)}
+.modes a{display:flex;align-items:center;gap:var(--s2);height:44px;font-size:var(--t2);border-bottom:3px solid transparent;color:var(--dim);text-decoration:none}.modes a:hover{border-color:var(--line)}
+.modes a[aria-current]{font-weight:600;color:var(--ink);border-color:currentColor}
+.modes i{display:block;width:16px;height:16px;flex:none}
+.v-list{background:repeating-linear-gradient(currentColor 0 2px,#0000 2px 6px) 0 1px/16px 14px no-repeat}
+.v-map{background:radial-gradient(circle at 2px 8px,currentColor 2px,#0000 2.5px),radial-gradient(circle at 8px 8px,currentColor 2px,#0000 2.5px),radial-gradient(circle at 14px 8px,currentColor 2px,#0000 2.5px),linear-gradient(currentColor,currentColor) 0 50%/16px 1px no-repeat}
+
+.legend2{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s5);font-size:var(--t1);color:var(--dim)}
+.legend2 i{display:inline-block;width:14px;height:16px;vertical-align:-3px;margin-right:var(--s2);border:1.5px solid var(--ink)}.legend2 i.a{background:var(--ink)}.legend2 i.b{border-style:dashed}
+
+/* 물음 */
+.qhead,.asks,.folds{margin-left:var(--side);margin-right:var(--side)}.qhead{margin-top:var(--s6)}
+.asks>li{border-bottom:var(--hair)}
+.ask1{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);min-height:72px;text-decoration:none}
+.ask1 .q{padding:var(--s3) var(--s5) var(--s3) 0;align-self:center}.ask1 .q strong{display:block;font:700 var(--t4)/var(--lh1) var(--serif);letter-spacing:-.03em}.ask1:hover .q strong{text-decoration:underline;text-underline-offset:6px}
+.ask1 .q small{display:block;margin-top:var(--s1);font-size:var(--t1);line-height:var(--lh2);color:var(--dim)}
+.chain{display:flex}.chain>*{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;padding:var(--s2);background:var(--c);color:var(--on);font:700 var(--t2)/var(--lh1) var(--serif);letter-spacing:-.04em}
+.chain b{font-weight:inherit;word-break:keep-all;overflow-wrap:anywhere}
+
+/* 표: 방 이름 한 칸과 칸 묶음. 한 방의 개념이 늘면 묶음 안에서 줄이 바뀐다 */
+.table{padding:var(--s7) var(--side) 0}
+.wall{display:grid;gap:2px;margin-top:var(--s4)}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px}.row>h3{display:flex;align-items:center;align-self:start;min-height:72px;font-size:var(--t4)}
+.pack{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px}
+.tile{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;min-height:72px;padding:var(--s2) 6px;background:var(--c);color:var(--on);border:1.5px solid var(--edge,var(--c));font:700 var(--t2)/var(--lh1) var(--serif);letter-spacing:-.05em;text-decoration:none;transition:opacity var(--quick)}
+.tile>span{word-break:keep-all;overflow-wrap:anywhere}.tile .long{font-size:var(--t1)}
+.tile.s1:not(.lone),.chain .s1{--edge:color-mix(in srgb,var(--on) 30%,var(--c))}
+.tile.lone{background:transparent;color:var(--ink);--edge:color-mix(in srgb,var(--ink) 45%,transparent);border-style:dashed}
+.tile:hover{text-decoration:underline;text-underline-offset:4px}
+.tile .verb{font:600 var(--t1)/var(--lh1) var(--sans);letter-spacing:-.07em;word-break:keep-all;overflow-wrap:normal}
+.picked .tile{opacity:.45}.picked .tile.near,.picked .tile.on{opacity:1}.tile.on{outline:3px solid var(--lit);outline-offset:-1px;z-index:1}.tile.near{--edge:var(--lit)}
+.folds{margin-top:var(--s7)}.folds .child p+p{margin-top:var(--s2)}.folds .child{max-width:var(--read)}
+
+/* 색 판 안에서는 선과 글자색을 다시 잡는다(--hair, --rule은 :root에서 이미 계산된 값이다) */
+.open1,.walk{background:var(--c);color:var(--on);--ink:var(--on);--bg:var(--c);--line:color-mix(in srgb,var(--on) 26%,var(--c));--dim:color-mix(in srgb,var(--on) 84%,var(--c));--hair:1px solid var(--line);--rule:2px solid var(--on)}
+/* 칸을 누르면 그 줄 바로 아래 열리는 판: 뜻과 대목 둘 */
+.open1{grid-column:1/-1;padding:var(--s4) var(--s5);margin-bottom:var(--s2)}
+.open1 .rhead{align-items:center}.open1 .plain{font-size:var(--t2);line-height:var(--lh2);padding:var(--s3) 0}.open1 .none{font-size:var(--t2);line-height:var(--lh2)}
+.open1 .rels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 var(--s5)}.open1 .rels li{display:grid;gap:var(--s1);align-content:start;border-top:var(--hair);padding:var(--s2) 0;font-size:var(--t2);line-height:var(--lh2)}
+.open1>.small{margin-top:var(--s2)}
+/* 밑줄은 글 속 링크에만. 시각과 목록은 올렸을 때만 */
+.hear,.walk .rhead a,.steps .src,#sum a,.aboutmap li>a{text-decoration:none}.hear:hover,.walk .rhead a:hover,.steps .src:hover,.aboutmap li>a:hover{text-decoration:underline;text-decoration-thickness:1px}
+
+.aboutmap .child p+p{margin-top:var(--s2)}
+
+/* 걷기 */
+.walking .chead,.walking .modes,.walking .qhead{display:none}
+.walk{min-height:calc(100svh - 128px);display:flex;flex-direction:column;transition:background-color var(--slow),color var(--slow)}
+.walk .bar{margin:0 var(--side);padding-top:var(--s4);align-items:center}.walk .tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s5);font-size:var(--t2)}
+.stops{display:flex;flex-wrap:wrap;gap:var(--s1) 0;padding:var(--s4) var(--side) 0;font-size:var(--t2)}.stops button{min-height:44px;padding:0 var(--s3);border:1.5px solid var(--ink);margin-right:-1.5px}.stops button[aria-current]{background:var(--ink);color:var(--bg);font-weight:600}
+.scene{flex:1;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:var(--s5) var(--s7);align-items:center;padding:var(--s3) var(--side) var(--s7)}
+.scene .dots{position:relative;height:min(50vh,460px)}.dots canvas{display:block;width:100%;height:100%;cursor:pointer}.dots:focus{outline:0}.dots h3{font-size:var(--t7)}
+.scene .plain{font:500 var(--t4)/var(--lh2) var(--serif);letter-spacing:-.03em}.scene .plain+p{margin-top:var(--s2)}
+.scene .link{display:grid;gap:var(--s3);justify-items:start;border-top:var(--rule);margin-top:var(--s5);padding-top:var(--s4)}.scene .link .say2{font:700 var(--t4)/var(--lh2) var(--serif);letter-spacing:-.03em}
+.scene .acts{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
+.walk .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s4);border:1.5px solid currentColor;font-weight:600}.walk .btn.fill{background:var(--ink);color:var(--bg);border-color:var(--ink)}.walk .btn{text-decoration:none}.walk .btn:hover{text-decoration:underline}
+.walk .who2{font-size:var(--t1);color:var(--dim)}.walk .note2{font-size:var(--t1);line-height:var(--lh2);border-left:2px solid currentColor;padding-left:var(--s3)}
+.big2{font-size:var(--t5)}.big2+p{margin:var(--s2) 0 var(--s4)}.big2:focus{outline:0!important}
+.recall li{padding:var(--s3) 0;border-top:var(--hair);font-size:var(--t3)}.recall button{font-weight:600;border-bottom:2px solid currentColor;min-width:4.5em;min-height:32px}.recall button[aria-expanded=true]{border-color:transparent;min-width:0}
+.after2{margin-top:var(--s3)}.after2 li{border-top:var(--hair)}.after2 button{padding:var(--s3) 0;font:700 var(--t3)/var(--lh2) var(--serif);letter-spacing:-.03em;text-align:left}
+#tip2{position:fixed;z-index:19;max-width:320px;padding:var(--s2) var(--s3);background:var(--ink);color:var(--bg);font-size:var(--t1);line-height:var(--lh2);pointer-events:none}
+.js .hear.more{display:none}
+
+/* 지도. 점과 실의 모양은 room.css에 있다 */
+.route-pick{margin:0 var(--side);padding-top:var(--s5);align-items:flex-end}
+.route-pick h2.from{font:700 var(--t4)/var(--lh2) var(--serif);letter-spacing:-.03em}
+.from select{font:inherit;color:var(--lit);background:none;border:0;border-bottom:2px solid var(--lit);border-radius:0;padding:0;margin:0 2px 0 0;height:auto;max-width:none;appearance:none;field-sizing:content;cursor:pointer}.from select+span{margin-right:.25em}.from option,.from optgroup{font-size:var(--t2);color:#16184a;background:#fff}
+.pick-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2) var(--s5);padding:var(--s3) var(--side)}
+.pick-row .other{display:flex;flex-wrap:wrap;gap:2px;font-size:var(--t1)}.pick-row .other button{min-height:36px;padding:0 var(--s3);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none}.pick-row .other button:hover{text-decoration:underline}.pick-row .other button[aria-pressed=true]{color:var(--lit);box-shadow:inset 0 0 0 2px var(--lit)}
+.dots2 i{width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.worldbox{overflow-x:auto}.world{min-width:calc(var(--count) * 17px)}   /* 개념이 늘어 한 화면에 안 들어가면 옆으로 민다 */
+.world{height:clamp(380px,calc(100svh - 420px),600px)}.world .room a{font-size:var(--t4);padding:var(--s3) var(--s4)}
+.steps #sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2) var(--s4);margin:0 var(--side);padding:var(--s3) 0;border-bottom:var(--rule)}.steps #sum b{font:700 var(--t4)/var(--lh2) var(--serif);letter-spacing:-.03em}
+.steps #sum .acts{display:flex;flex-wrap:wrap;gap:var(--s2);font-size:var(--t1)}.steps #sum a,.steps #sum .hear{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:0 var(--s3);border:1.5px solid currentColor;font-weight:600}.steps #sum a:hover,.steps #sum .hear:hover{text-decoration:underline}.steps h2{font-size:var(--t4)}.steps .what{font-size:var(--t2);line-height:var(--lh2)}.steps .now,.steps .src{font-size:var(--t1);line-height:var(--lh2)}
+.aboutmap{display:block;padding:var(--s7) var(--side) 0}.aboutmap .fold>summary{padding:var(--s3) 0}.aboutmap .child li{font-size:var(--t2)}.aboutmap small{font-size:var(--t1)}.aboutmap li>a{font-size:var(--t1)}
+
+@media(max-width:1199px){.pack{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:1099px){.world{min-width:0;height:calc(var(--count) * 30px)}.steps #sum{padding:var(--s2) 0}.steps #sum b{font-size:var(--t2)}}
+@media(max-width:900px){.ask1{grid-template-columns:minmax(0,1fr)}.ask1 .q{padding:var(--s3) 0}.chain>*{min-height:48px}.open1{grid-template-columns:minmax(0,1fr)}
+.scene{grid-template-columns:minmax(0,1fr);align-items:start}.scene .dots{height:min(34vh,340px)}}
+@media(max-width:760px){.chead{padding-top:var(--s5)}
+.route-pick{padding-top:var(--s3)}.pick-row .other{flex-wrap:nowrap;overflow-x:auto;max-width:100%;white-space:nowrap}.pick-row>.small,.dots2 span+span+span{display:none}.steps #sum .acts{flex-wrap:nowrap;max-width:100%;overflow-x:auto;white-space:nowrap}.steps ol,.steps ol.route{max-height:150px}
+.row{grid-template-columns:minmax(0,1fr)}.row>h3{min-height:0;padding-top:var(--s3)}.pack{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:64px}
+.open1{padding:var(--s4)}
+.chain>*{padding:var(--s1);font-size:var(--t1)}
+.stops button{padding:0 var(--s2);font-size:var(--t1)}}
+@media(prefers-reduced-motion:reduce){.walk,.tile{transition:none}}

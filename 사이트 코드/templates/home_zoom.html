@@ -1,0 +1,36 @@
+{% extends "room_base.html" %}
+{# 첫 화면(--rooms). 장면 여섯은 자바스크립트가 없으면 위에서 아래로 그냥 읽힌다 #}
+{% block style %}<link href="/static/home.css" rel="stylesheet">
+{% endblock %}
+{% block unsure %}{% endblock %}
+{% block main %}
+<div class="zoom" id="zoom"><div class="stage"><canvas aria-hidden="true"></canvas>
+<section class="scene on settled" data-next="우주로 들어가기"><h1>우주에서 의식까지<br>하나로 꿰어<br>설명하는 사람</h1>
+<div class="tail"><p class="tally">영상 {{ '{:,}'.format(videos) }}편, 책과 글과 방송 {{ '{:,}'.format(nworks) }}건</p>
+<p class="meta">밝은 점 하나가 영상 한 편이다. 주제를 나눈 {{ '{:,}'.format(ndots) }}편만 띄웠고, 길수록 크다.</p>
+<p class="skipdown"><a href="#start">바로 볼 영상 고르기 ↓</a></p></div></section>
+{% for r in scenes %}<section class="scene s{{ r.k }}" id="{{ r.stage }}" data-next="{{ r.next }}"><h2>{{ r.stage }}</h2>
+<div class="tail">{% if r.say %}<p class="say">{{ r.say }}</p>{% endif %}
+{% if r.moment %}<a class="moment" href="{{ r.moment.href }}"><b>{{ r.moment.say }}</b><small>{{ r.moment.how }}</small></a>{% endif %}
+<p class="go-in"><a class="act" href="{{ r.href }}"><span class="sr">{{ r.stage }} </span>{% if r.ready %}방으로 들어가기{% else %}영상 목록 보기{% endif %}</a><small>영상 {{ '{:,}'.format(r.n) }}편</small></p></div></section>
+{% endfor %}<button id="next" class="go" type="button" hidden></button></div></div>
+<div id="tip" aria-hidden="true"></div>
+
+<div class="lower">
+<section class="block" id="start"><div class="rhead"><h2>낼 수 있는 시간으로 고르기</h2><a class="act" href="/library/">먼저 볼 {{ npicks }}편 모두 보기</a></div>
+<div class="times4">{% for p in times %}<a class="{{ stage_class[p.stage] }}" href="{{ p.href }}"><span class="how">{{ p.group }}</span><h3>{{ p.say }}</h3><p>{{ p.meta }}</p></a>{% endfor %}</div></section>
+
+{% if intro %}<section class="block person"><div class="rhead"><h2>박문호는 어떤 사람인가</h2></div><div class="life">{% for say, src, url in intro %}<p>{{ say }}{% if src %}<small>근거: {% if url %}<a href="{{ url }}">{{ src }}</a>{% else %}{{ src }}{% endif %}</small>{% endif %}</p>{% endfor %}
+<p><small>연구한 것: {% for n, c in kinds if c %}<a href="/library/?type={{ n }}">{{ n }} {{ c }}건</a>{{ '' if loop.last else ', ' }}{% endfor %}</small></p></div></section>{% endif %}
+
+<section class="block curious"><div class="rhead"><h2>개념에서 시작하기</h2><p class="small">개념 {{ nconcepts }}개. 누르면 짧은 뜻과 그 개념을 말하는 영상이 나온다</p></div>
+<div class="five">{% for st, ts in groups %}<section class="{{ stage_class[st] }}"><h3>{{ st }}</h3>{% for t in ts %}<a href="/c/{{ t.name }}/">{{ t.name }}</a>{% endfor %}</section>{% endfor %}</div>
+<a class="sixth s6" href="/room/곁방/"><b>곁방</b><span>다섯 방에 아직 자리가 없는 이야기</span></a></section>
+
+<section class="block seek"><div class="rhead"><h2>찾는 것이 있다면</h2></div><div><form action="/library/" role="search"><input type="search" name="q" aria-label="자료실에서 찾기" placeholder="예: 해마 기억"><button>찾기</button></form>
+<p><a class="act" href="/map/">별에서 의식까지 지도로 보기</a> <a class="act" href="/series/">강의를 1강부터 듣기</a></p></div></section>
+
+<div class="block"><details class="fold how-written"><summary>이 글은 어떻게 썼나 {% if unsure %}<small>확인 전인 글이 있다</small>{% endif %}</summary><div class="child">{% if unsure %}<p>{{ unsure_say }}</p>{% endif %}<p>방마다의 한 줄과 대목의 말은 이 사이트가 썼다. 박사의 말 그대로가 아니니 눌러서 직접 들어 본다. 먼저 볼 영상도 이 사이트가 골랐다.</p></div></details></div>
+</div>
+{% endblock %}
+{% block script %}<script src="/static/home.js" defer></script>{% endblock %}

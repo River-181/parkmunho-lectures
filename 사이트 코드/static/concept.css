@@ -1,0 +1,46 @@
+/* 개념 하나. 차례: 뜻 → 같은 방의 개념 → 이어진 개념 → 영상, 강의, 책 */
+body{overflow-x:clip}html:not(.js) .jsonly{display:none}
+.one{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:var(--s5) var(--s7);align-items:center;padding:var(--s6) var(--side)}
+.one h1{font-size:var(--t7)}.one h1.sr{font-size:1px}.dots{position:relative;height:min(38vh,320px)}.dots:focus{outline:0}.dots+.small{margin-top:var(--s3)}.dots canvas{display:block;width:100%;height:100%;cursor:pointer}
+.plain{font:500 clamp(22px,2vw,28px)/var(--lh2) var(--serif);letter-spacing:-.03em}.plain+.small{margin-top:var(--s2)}
+.along{margin-top:var(--s5);font-size:var(--t2)}.along div{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
+
+/* 같은 방의 개념: 표의 한 줄을 그대로 가져온다. 지금 보는 것만 밝다 */
+.mates{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:2px;padding:0 var(--side)}
+.mates a{display:flex;align-items:flex-end;min-height:56px;padding:var(--s1) var(--s2) 6px;background:var(--card);font:600 var(--t1)/1.2 var(--sans);letter-spacing:-.02em;text-decoration:none}.mates a:hover{text-decoration:underline}.mates a[aria-current]{background:var(--ink);color:var(--bg)}
+
+.ties2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:var(--s6) var(--s6);margin-top:var(--s5)}
+.ties2>li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:var(--s4);align-items:start}
+.chip{display:flex;align-items:flex-end;height:72px;padding:var(--s2);background:var(--c);color:var(--on);font:700 var(--t2)/1.2 var(--serif);letter-spacing:-.05em;text-decoration:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 40%,transparent)}.chip:hover{text-decoration:underline}
+.ties2 h3,.picks3 h3{font-size:var(--t4);line-height:1.35}.ties2 p,.picks3 p{font-size:var(--t2);line-height:var(--lh2);margin-top:var(--s1)}.ties2 .hear,.picks3 .hear{font-size:var(--t2)}
+.ties2 .twist{margin-top:var(--s2);font-size:var(--t2)}
+.picks3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--s5) var(--s6);margin-top:var(--s5)}.picks3 li{display:grid;gap:var(--s2);align-content:start;border-top:var(--rule);padding-top:var(--s3)}.picks3 small{font-size:var(--t1);line-height:var(--lh2);color:var(--dim)}
+
+/* 해마다: 점이 쌓인 막대. 눈금은 하나(그 해 영상 가운데 몫). 좁은 화면과 자바스크립트가 없을 때는 한 해가 한 줄이다 */
+.when h2{font-size:var(--t4)}.when>.small{margin-top:var(--s3)}
+.yrs{margin-top:var(--s4)}.yg{display:contents}
+.yr{display:grid;grid-template-columns:72px minmax(0,1fr) 108px;gap:var(--s3);align-items:center;width:100%;min-height:44px;padding:var(--s1) var(--s2);border:0;background:none;color:inherit;font:inherit;text-align:left;font-variant-numeric:tabular-nums}
+button.yr{cursor:pointer}button.yr:hover,button.yr[aria-expanded=true]{background:var(--card)}button.yr[aria-expanded=true] .y{font-weight:600}
+.yr .y{font-size:var(--t1);white-space:nowrap}.yr .v{display:flex;align-items:baseline;justify-content:flex-end;gap:var(--s2);font-size:var(--t1);white-space:nowrap}.yr small{font-size:var(--t1);color:var(--dim)}
+.yr .col{display:flex;align-items:center;min-height:30px;border-left:2px solid var(--line)}.yr i{width:var(--p);height:16px;background:var(--lit)}
+.yr.none{grid-template-columns:72px minmax(0,1fr);color:var(--dim)}.yr.none .v{justify-content:flex-start}
+.yp{margin:var(--s2) 0 var(--s4);padding:var(--s4);background:var(--card);font-size:var(--t2);line-height:var(--lh2)}.js .yp.shut{display:none}
+.yp ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--s4) var(--s6);margin-top:var(--s3)}.yp li{display:grid;gap:var(--s1);align-content:start}.yp small{font-size:var(--t1);color:var(--dim)}
+.when .how{margin-top:var(--s4)}
+@media(min-width:1101px){
+.js .yrs{display:grid;grid-template-columns:var(--cols);column-gap:2px;align-items:end}
+.js .yrs .yr{grid-row:1;grid-column:var(--i);align-self:stretch;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:var(--s2);padding:var(--s2) 0;text-align:center}
+.js .yr .v{flex-direction:column;align-items:center;gap:0}.js .yr .v b{font-size:var(--t2)}
+.js .yr .col{align-items:flex-end;justify-content:center;width:100%;height:120px;border:0;border-bottom:2px solid var(--line)}
+.js .yr i{width:40px;height:var(--p)}
+.js .yr.none{justify-content:flex-start}.js .yr.none:before{content:"";order:1;height:120px}.js .yr.none .v{white-space:normal}.js .yr.none .v{order:2}
+.js .yp{grid-row:2;grid-column:1/-1;margin-top:var(--s3);align-self:start}
+}
+
+.shelf3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6) var(--s7)}.shelf3 h2{font-size:var(--t4);padding-bottom:var(--s3);border-bottom:var(--rule)}.shelf3>div>.small{margin-top:var(--s3)}
+.plainlist li{padding:var(--s3) 0;border-bottom:var(--hair);font-size:var(--t2);line-height:var(--lh2)}.plainlist a,.plainlist b{font-weight:600}.plainlist a:not(.hear){text-decoration:none}.plainlist a:not(.hear):hover{text-decoration:underline}.plainlist small{display:block;font-size:var(--t1);color:var(--dim)}.plainlist .hear{display:block;padding:0 0 0 18px;text-indent:-18px;text-decoration:none}.plainlist .hear:before{border-width:5px 0 5px 8px;margin-right:10px}.plainlist .hear+small{padding-left:18px}.plainlist .hear:hover{text-decoration:underline}
+.shelf3 .twist{margin-top:var(--s3);font-size:var(--t2)}
+.outs2{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s6) 0 var(--s3)}.how{margin-top:var(--s5)}.how p+p{margin-top:var(--s2)}.how p{max-width:var(--read)}
+@media(max-width:900px){.one,.shelf3{grid-template-columns:minmax(0,1fr)}.dots{height:30vh}.dots.low{height:min(30vh,37vw)}}
+#tip2{position:fixed;z-index:19;max-width:320px;padding:var(--s2) var(--s3);background:var(--ink);color:var(--bg);font-size:var(--t1);line-height:var(--lh2);pointer-events:none}
+.js .hear.more{display:none}

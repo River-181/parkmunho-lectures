@@ -1,0 +1,1 @@
+{% macro says(ms) %}<ol class="says">{% for m in ms %}<li><a href="/v/{{ m.id }}/?t={{ m.t }}"><b>{{ clock(m.t) }}</b><span class="what">{{ m.say }}</span><span class="meta">{{ m.neat }}, {{ m.channel.split(' 〔')[0] }}{% if m.year %}, {{ m.year }}{% endif %}</span></a></li>{% endfor %}</ol>{% endmacro %}

@@ -1,0 +1,42 @@
+{% extends "room_page.html" %}
+{% from "_says.html" import says with context %}
+{% set size = {'빙하': '땅 위 최대 4.9km', '바다': '평균 깊이 3.7km', '지층': '두께는 곳마다 다름', '대륙': '두께 25~70km', '맨틀': '두께 2,900km'} %}
+{% set about = {
+ '빙하': '남극의 땅을 덮은 얼음은 가장 두꺼운 곳이 약 4.9km다. 그림은 그 얼음이 바다로 흘러나와 떠 있는 곳이고, 여기서는 두께가 수백 m다.',
+ '바다': '온 세계 바다의 평균 깊이는 약 3.7km다. 그림은 대륙 가장자리의 바다라 그보다 얕다.',
+ '지층': '아래부터 차례로 쌓이므로 대개 아래에 있는 것이 더 오래되었다. 땅이 밀리면 휘고, 끊어지면 어긋난다.',
+ '대륙': '대륙의 가장자리는 바다 밑까지 이어지고, 그림은 그 부분이다. 지각의 두께는 25~70km다. 얼룩은 화강암의 광물 알갱이를 크게 그린 것이다.',
+ '맨틀': '두께가 약 2,900km다. 녹은 물이 아니라 거의 다 단단한 암석이고, 수백만 년에 걸쳐 아주 천천히 흐른다.'} %}
+{% set note = {
+ '빙하': ' 빙하기를 말한 것도 세었다.',
+ '지층': ' 지질도를 말한 것도 세었다.',
+ '맨틀': ' 자동 자막이 「멘틀」로 적은 것도 세었다. 다른 글자로 적은 것은 세지 못해, 실제보다 적다.'} %}
+{% block door %}<section class="door space ground" id="door">
+  <div class="tell" id="intro">
+    <h1>{{ stage }}</h1>
+    {% if say[0] %}<p class="say">{{ say[0] }}</p>{% endif %}
+    <p class="meta">노란 점 하나가 이 방의 영상 한 편이고, 긴 영상일수록 크다. 모두 {{ '{:,}'.format(total) }}편.</p>
+    <p class="foot jsonly"><button type="button" class="go" data-go="1">{{ parts[0].to }} 내려가기</button></p>
+  </div>
+  <div class="pic" id="pic" role="group" aria-label="깊이 고르기, 위에서부터"><canvas id="earth" aria-hidden="true"></canvas><button type="button" id="sink" tabindex="-1" aria-hidden="true" hidden></button>
+    {% for p in parts %}<button class="layer" data-part="{{ p.k }}" data-name="{{ p.name }}" data-to="{{ p.to }}" aria-pressed="false" aria-controls="{{ p.name }}"><span>{{ p.name }}</span><small>{{ size[p.name] }}</small></button>{% endfor %}
+  </div>
+  <div class="tell" id="parts">
+    {% for p in parts %}<article class="part" id="{{ p.name }}" data-panel="{{ p.k }}">
+      <div class="rhead"><h2>{{ p.name }}</h2><a href="/c/{{ p.name }}/">{{ p.obj }} 말하는 영상 {{ '{:,}'.format(p.n) }}편</a></div>
+      <p class="say">{{ p.plain }}</p>
+      <p class="about">{{ about[p.name] }}</p>
+      {% if p.moments %}{{ says(p.moments) }}{% else %}<p>아직 고른 대목이 없다.</p>{% endif %}
+      <p class="foot jsonly">{% if not loop.last %}<button type="button" class="go" data-go="{{ loop.index + 1 }}">{{ loop.nextitem.to }} 더 내려가기</button>{% endif %}<button type="button" class="out" data-go="{{ loop.index0 }}">{{ loop.previtem.to if not loop.first else '지구 전체로' }} 올라가기</button></p>
+    </article>{% endfor %}
+  </div>
+</section>
+<p id="live" class="sr" aria-live="polite"></p><div id="tip" aria-hidden="true"></div>
+{% endblock %}
+{% block how %}<p>누른 곳의 영상 편수는 제목에 있거나 자막에 세 번 이상 나온 것을 센 것이다. 그 가운데 이 방의 영상만 그림에 노란 점으로 모인다.{% for p in parts %}{% if note.get(p.name) %} {{ p.name }}:{{ note[p.name] }}{% endif %}{% endfor %}</p>
+<ul class="tally">{% for p in parts %}<li><b>{{ p.name }}</b> 이 방의 {{ p.here }}편이 노란 점으로 모인다</li>{% endfor %}</ul>
+
+<p>그림은 남극의 로스 빙붕처럼 바다 위에 뜬 얼음에서 아래로 내려가며 자른 단면을 본떴다. 어느 한 곳을 재서 그린 것이 아니고, 층의 두께도 실제 비율이 아니다. 맨틀 위의 넷은 모두 합쳐도 100km가 안 된다. 다른 곳에서는 차례가 다르다. 땅 위의 빙하 밑에는 바다가 없고, 먼바다 밑에는 대륙이 아니라 얇은 현무암 지각이 있다. 맨틀 아래에는 핵이 있지만 이 그림에는 넣지 않았다.</p>
+<p>지층의 무늬는 점이 모래, 토막 줄이 진흙, 벽돌이 석회암이다. 아래로 내려가는 차례는 이 사이트가 정한 것이고 박문호 박사가 정한 차례가 아니다.</p>
+<p>얼음의 두께는 미국 국립빙설자료센터, 바다의 깊이는 미국 해양대기청의 값을, 지각과 맨틀의 두께는 위키백과의 값을 어림한 것이다. 어느 방의 영상인지는 제목과 자막의 낱말로 컴퓨터가 나누어서 틀릴 수 있다. 대목은 자막을 읽고 고른 것이고, 적힌 말은 박문호 박사의 말을 옮긴 것이 아니라 이 사이트가 쓴 안내다.</p>{% endblock %}
+{% block script %}<script src="/static/brain.js"></script><script src="/static/earth.js"></script>{% endblock %}

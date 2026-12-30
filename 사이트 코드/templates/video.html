@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vcard %}
+{% block title %}{{ v.title }} · 박문호 아카이브{% endblock %}
+{% block main %}
+<article data-video="{{ v.id }}" data-head="{{ head }}">
+<h1>{{ v.title }}</h1>
+<p class="meta">{% if date %}{{ what }} {{ date }}{% else %}날짜 모름{% endif %} · {{ v.channel }} · {{ length }}{% if v.owner != '직접' %} · <b>다른 사람이 만든 것</b>{% endif %}</p>
+{% if overview %}<p class="overview">{{ overview }}</p>{% endif %}
+{% if copies %}<p class="note">{% if folded %}다른 채널에 다시 올라온 영상이다. 차례와 정리는 {% else %}같은 영상이 다른 채널에도 있다: {% endif %}{% for c in copies %}<a href="/v/{{ c.id }}/">{{ c.channel }}의 영상</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if folded %}에 있다.{% endif %}</p>{% endif %}
+<p id="arrive" class="arrive" hidden></p>
+<div class="player"><iframe id="player" src="https://www.youtube-nocookie.com/embed/{{ v.id }}?enablejsapi=1" title="{{ v.title }}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p><a id="yt" href="https://youtu.be/{{ v.id }}">유튜브에서 보기</a>{% if same %} · <a href="#next">이어서 볼 영상</a>{% endif %}</p>
+{% if series %}
+<p class="series">「<a href="/w/{{ series.w.id }}/">{{ series.w.title }}</a>」 {{ series.n }}편 가운데 {{ series.k }}번째
+{% if series.prev %} · <a href="/v/{{ series.prev.id }}/">이전 편</a>{% endif %}{% if series.next %} · <a href="/v/{{ series.next.id }}/">다음 편</a>{% endif %}</p>
+{% endif %}
+{% if near and (near[0] or near[1]) %}<p class="series">{% if near[0] %}<a href="/v/{{ near[0].id }}/">앞 강 ({{ near[0].label }})</a>{% endif %}{% if near[0] and near[1] %} · {% endif %}{% if near[1] %}<a href="/v/{{ near[1].id }}/">다음 강 ({{ near[1].label }})</a>{% endif %}</p>{% endif %}
+
+<h2>무슨 말을 몇 분에 하는지</h2>
+{% if sections %}
+<p class="note">영상을 처음부터 끝까지 따라가며 새로 쓴 정리다. 때를 누르면 그 대목이 나오고, 소제목을 누르면 내용이 펼쳐진다. <button id="unfold" class="c">모두 펼치기</button></p>
+<ol class="times parts">{% for t, head_, body, note, srcs in sections %}<li><button class="t" data-t="{{ t }}">{{ clock(t) }}</button><details><summary>{{ head_ }}</summary><p>{{ body }}</p>{% if note %}<p class="now"><b>지금 과학에서는</b> {{ note }}{% for u in srcs %} <a href="{{ u }}">근거{% if srcs|length > 1 %} {{ loop.index }}{% endif %}</a>{% endfor %}</p>{% endif %}<button class="c" data-c="{{ t }}">인용 복사</button></details></li>{% endfor %}</ol>
+{% elif chapters %}
+<p class="note">유튜브에 적힌 차례다.</p>
+<ol class="times">{% for t, text in chapters %}<li><button class="t" data-t="{{ t }}">{{ clock(t) }}</button><span>{{ text }}</span><button class="c" data-c="{{ t }}">인용 복사</button></li>{% endfor %}</ol>
+{% elif moments %}
+<p class="note">각 때부터 1분 30초 사이에 나오는 낱말이다. 자동 자막에서 컴퓨터가 찾은 것이고, 사람이 정리한 글이 아니다.</p>
+<ol class="times">{% for t, names in moments %}<li><button class="t" data-t="{{ t }}">{{ clock(t) }}</button><span>{% for n in names %}<a href="/c/{{ n }}/">{{ n }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span><button class="c" data-c="{{ t }}">인용 복사</button></li>{% endfor %}</ol>
+{% else %}
+<p>아직 내용을 정리하지 못했다. 제목과 영상으로 확인해 주세요.</p>
+{% endif %}
+
+<div class="cite"><p id="cite">{{ cite }}</p><button id="copy">인용 복사</button></div>
+
+{% if graph %}
+<h2>이 영상에서 함께 나온 말</h2>
+<p class="note">점은 세 번 이상 나온 개념이고 많이 나올수록 크다. 선은 가까이 함께 나온 말이고, 뜻이 이어진다는 확인은 아니다(확인한 것은 굵은 선). 점을 누르면 나온 때가 보인다.</p>
+<div id="graph"></div>
+<div id="picked" aria-live="polite"></div>
+{% endif %}
+{% if concepts %}
+<p class="chips">이 영상의 개념 {% for n in concepts %}<a href="/c/{{ n }}/">{{ n }}</a>{% endfor %}</p>
+{% endif %}
+
+{% if same %}
+<h2 id="next">같은 개념을 말하는 다른 영상</h2>
+<ul class="list">{% for c in same %}<li>{{ vcard(c) }}<span class="meta">둘 다 말하는 것: {{ c.shared|join(', ') }}</span></li>{% endfor %}</ul>
+{% endif %}
+{% if around %}
+<h2>이 무렵 나온 것</h2>
+<ul class="list">{% for a in around %}<li>{% if a.href %}<a class="t-link" href="{{ a.href }}">{{ a.w.title }}</a>{% else %}<span class="t-link">{{ a.w.title }}</span>{% endif %}<span class="meta">{{ a.w.date }} · {{ kind(a.w.type) }} · {{ a.w.outlet }}</span></li>{% endfor %}</ul>
+{% endif %}
+{% if not same %}
+<p><a href="/library/">자료실에서 대표작 고르기</a></p>
+{% endif %}
+</article>
+{% endblock %}
+{% block script %}<script src="/static/video.js"></script>{% endblock %}

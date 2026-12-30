@@ -1,0 +1,16 @@
+{% extends "easy_base.html" %}
+{% block nav %}{% endblock %}
+{% block main %}<h1>박문호 아카이브</h1>
+<p class="lead">박문호 박사가 말하는 영상 {{ '{:,}'.format(total) }}편을 찾아 듣는 곳입니다. 밑줄 친 글씨를 누르면 열립니다.</p>
+<form action="/easy/find/"><label for="q">무엇이 궁금하세요?</label><span class="ask"><input id="q" name="q" type="search" placeholder="예: 기억"><button>찾기</button></span></form>
+{% if picks %}<section class="part"><h2>처음이시면</h2>
+<ul class="picks">{% for p in picks %}<li><a href="{{ tube(p.id) }}">{{ p.title }}</a><small>{{ short(p.length) }}</small><p>{{ p.why }}</p></li>{% endfor %}</ul></section>{% endif %}
+<section class="part"><h2>낱말로 고르기</h2>
+<div class="words">{% for st, names in rooms %}{% if names %}<div><h3>{{ st }}</h3><ul>{% for n in names %}<li><a href="/easy/c/{{ n }}/">{{ n }}</a></li>{% endfor %}</ul></div>{% endif %}{% endfor %}</div></section>
+{% if courses %}<section class="part"><h2>1강부터 듣기</h2>
+<div>{% for c, ls in courses %}<h3>{{ c }}</h3><ul class="cells">{% for l in ls %}<li><a href="{{ l.easy }}">제{{ l.hoe }}회</a><small>{% if l.year %}{{ l.year }}년, {% endif %}{{ l.gangs|length }}강</small></li>{% endfor %}</ul>{% endfor %}</div></section>{% endif %}
+<section class="part"><h2>해마다 보기</h2>
+<ul class="cells">{% for y, n in years %}<li><a href="/easy/y/{{ y or 'unknown' }}/">{{ y ~ '년' if y else '날짜를 모르는 영상' }}</a><small>{{ '{:,}'.format(n) }}편</small></li>{% endfor %}</ul></section>
+{% if books %}<section class="part"><h2>박사가 쓴 책</h2>
+<ul>{% for b in books %}{% set e = b.eds[-1] %}<li>{% if e.href %}<a href="{{ e.href }}">{{ b.title }}</a>{% else %}<span>{{ b.title }}</span>{% endif %}<small>{{ b.eds|map(attribute='year')|select|unique|join('년, ') }}년</small></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

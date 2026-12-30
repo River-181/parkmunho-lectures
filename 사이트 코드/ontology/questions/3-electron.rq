@@ -1,0 +1,7 @@
+# 전자는 어디를 지나 어디로 가나
+PREFIX pm: <https://example.org/parkmunho/ontology#>
+PREFIX id: <https://example.org/parkmunho/id/concept/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?who ?how ?says { ?c rdf:object id:전자 ; rdf:predicate ?p ; rdf:subject/skos:prefLabel ?who ; pm:sentence ?says . ?p <http://www.w3.org/2000/01/rdf-schema#label> ?how FILTER(?p IN (pm:passesOn, pm:receives, pm:uses)) } ORDER BY ?how ?who

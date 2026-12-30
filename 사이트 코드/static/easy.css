@@ -1,0 +1,67 @@
+/* 간단히 보기. 글과 링크뿐이다. 글자 크기는 셋(제목, 본문, 작은 말), 간격은 .25 .5 1 1.5 2.5, 선은 한 가지.
+   넓으면 왼쪽에 묶음 이름, 오른쪽에 내용. 글자를 키우면 폭도 rem으로 재니 저절로 한 줄로 접힌다 */
+:root{font-size:18px;--ink:#1a1a1a;--soft:#595959;--line:#d4d4d4;--link:#0b3fc4;--seen:#6a2c91}
+:root[data-size="2"]{font-size:22px}
+:root[data-size="3"]{font-size:27px}
+body{margin:0 auto;padding:1rem 1rem 2.5rem;max-width:60rem;background:#fff;color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.22em}
+a:visited{color:var(--seen)}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:4px}
+h1{font-size:1.75rem;line-height:1.25;letter-spacing:-.03em;margin:1.5rem 0 .25rem}
+h2,h3{font-size:1rem;line-height:1.5;margin:0}
+h2{letter-spacing:-.01em}
+h3{color:var(--soft);font-weight:600;margin-bottom:.25rem}
+p{margin:0}
+small{font-size:.85rem;color:var(--soft);font-variant-numeric:tabular-nums}
+ul,ol{list-style:none;margin:0;padding:0}
+li{padding:.25rem 0}
+li>small{margin-left:.5rem}
+.lead{max-width:42rem}
+header{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline;min-height:1.8rem}
+.size{margin-left:auto;font-size:.85rem;color:var(--soft)}
+.size[hidden]{display:none}
+button,input{font:inherit;color:inherit;background:#fff;border:1px solid #767676;border-radius:4px;min-height:44px;box-sizing:border-box}
+input{flex:1;min-width:0;padding:.25rem .5rem}
+button{padding:.25rem 1rem;cursor:pointer}
+.ask button{background:var(--ink);border-color:var(--ink);color:#fff}
+.size button{border:0;padding:.25rem;min-height:0;color:var(--link);text-decoration:underline;text-underline-offset:.22em}
+.size button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:none}
+form{margin:1rem 0 2.5rem}
+label{display:block;margin-bottom:.25rem}
+.ask{display:flex;gap:.5rem;max-width:28rem}
+main{container-type:inline-size}
+.part{border-top:1px solid var(--line);padding:1rem 0 1.5rem}
+.part>h2{margin-bottom:.5rem}
+.lead+.part,.jump+.part,.gangs{margin-top:1.5rem}
+.picks li+li,.cues li+li{margin-top:.5rem}
+.picks p{color:var(--soft)}
+.words{display:grid;gap:1rem}
+.words ul,.names,.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.2rem,1fr));gap:0 .5rem}
+.cells{grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr))}
+.cells+h3{margin-top:1rem}
+.jump{margin-top:1rem;grid-template-columns:repeat(auto-fill,minmax(6.2rem,1fr))}
+.vid small{display:block;margin:0}
+.cues small{display:block;margin:0}
+.gangs{border-top:1px solid var(--line);max-width:42rem}
+.gangs li{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:.5rem;align-items:baseline;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.gangs span{color:var(--soft);font-variant-numeric:tabular-nums}
+.gangs small{margin:0}
+.gangs .next{display:block}
+#found .part:last-child button{margin-top:1rem}
+footer{border-top:1px solid var(--line);padding-top:1rem;font-size:.85rem;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-top:.5rem}
+@container (min-width:46rem){
+  .part{display:grid;grid-template-columns:9rem minmax(0,1fr);column-gap:1.5rem}
+  .part>ul,.part>div>ul:first-child{margin-top:-.25rem}
+  .words{grid-template-columns:repeat(5,1fr);gap:.5rem}
+  .words ul{display:block}
+  .words li{padding:0}
+  .vid{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.5rem;align-items:baseline}
+  .vid small{text-align:right;max-width:20rem}
+}
+/* 손가락으로 누르는 기기에서는 줄 사이를 벌린다 */
+@media (pointer:coarse),(max-width:600px){
+  .words li,.names li,.cells li,.links a{padding:.5rem 0}
+  header a,.size button{padding:.5rem .25rem .5rem 0}
+}

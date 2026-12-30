@@ -1,0 +1,14 @@
+/* 본문 글꼴의 낫표는 한 글자 폭이라 옆이 벌어진다. 낫표 넷만 나눔고딕(OFL) 것을 쓴다 */
+@font-face{font-family:"Bracket";src:url(data:font/woff2;base64,d09GMgABAAAAAAK4AA0AAAAABTwAAAJoAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGwwcNAZgADwRCAqBJIEMCw4AATYCJAMYBCAFhBQHIBs1BMgEHnq76nX/2VlAfdIKzkbc3lkivujCCxI6BlA5xPb//1QOcICSbgDL2LdzHv/n48NOnGTd2NpewH2AZxh9sZEECQjSYtzcHHxVV9fQ1kea06Q6SPKYVBNJXtOEih6Wp0uymkYRYpe0A7/iTW5iVko3F4jz2GUCZwWZkLp/vjG9iMcve6s76jiDkhUuhjQfv8UklwhoniGnyS8YyoNWhiAqMQhXikHHRlfPCnpyYb0bjUpWiKZpz25/c/WhcEnTCL9Bz7EQx12rxzIEXTphGrkh6INfPEFykAg1hUjBItgjBcnBov+FiCA5iP5P/6149Gy+ZH86Ff3pmc/mS1h9ZvPjibyW60mHW3z701hdMpHXcnizlpRmPNzia+AyCL/073nHHhvCy74FJIqXWL6w/dH0befR6fTL2metRLwTbd2MywWeiDbNCroa7bP2UbwbnhXU68VBkAwopmhlTSyhsdX0ch+5kkJIEWMyywHYLyldINcu8dINSMRxLyATxoWAYCs7u3W/A3542dqt/+SGadfByQQT+Cghk0ymw1IGqrtNxcIIY/jIuKwbZgAbY4zjQqaikKufyyKHLErpoheFbOJORpgQV1SmXjUByyCfQp0OY8KDzdlnJwMvLszkwPIcsimimPxqI3uppoO6bR2YUJlkmMbC55y4sNCDDQeTeHGYMd5eywg+ZhnDhWPAXGEfSuVSNtkobpMGRaSxltZMTAzUzdDnV+PFi1Ic4w8VG+OTwqewYRWhQa5VD+sPTQoVFaRmZlHo7WDNykh1WoN0mGEmUbva0ahWPZoXAhlHTTVH/f9LCQEA) format("woff2");unicode-range:U+300C-300F}
+/* 다섯 방의 색. drafts/library/common.css의 색 그대로이고, 나머지는 섞어서 만든다 */
+:root{--bg:#0a0b22;--ink:#f3f1ff;--dust:#8389d6;--lit:#fff0bd;--focus:#ff9d2e}
+html.k1{--bg:#15113d;--ink:#f6f0ff;--dust:#8b7fe0;--lit:#ffd27a}
+html.k2{--bg:#07364f;--ink:#ecfaff;--dust:#9be0f0;--lit:#ffe29a}
+html.k3{--bg:#1c6350;--ink:#f2fff4;--dust:#9ad9b4;--lit:#fff3a8}
+html.k4{--bg:#eab5a6;--ink:#3d0c22;--dust:#9c3350;--lit:#4a0632;--focus:#3d0c22}
+html.k5{--bg:#e6edf7;--ink:#16184a;--dust:#6f7fc0;--lit:#a51f17;--focus:#16184a}
+html.k6{--bg:#4b1a33;--ink:#fff1ea;--dust:#c98aa0;--lit:#ffd9a0}
+:root{--dim:color-mix(in srgb,var(--ink) 84%,var(--bg));--line:color-mix(in srgb,var(--ink) 26%,var(--bg));--card:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+.s1{--c:#15113d;--on:#f6f0ff}.s2{--c:#07364f;--on:#ecfaff}.s3{--c:#1c6350;--on:#f2fff4}.s4{--c:#eab5a6;--on:#3d0c22}.s5{--c:#e6edf7;--on:#16184a}.s6{--c:#4b1a33;--on:#fff1ea}
+:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus)!important;outline-offset:3px}
+.thread a:before{background:var(--c);border:1.5px solid var(--ink);width:12px;height:12px;margin-left:-6px;top:1px}

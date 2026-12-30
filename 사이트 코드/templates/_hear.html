@@ -1,0 +1,2 @@
+{# 대목 하나를 여는 줄. sheet.js가 있으면 그 자리에서 열리고, 없으면 영상 페이지로 간다 #}
+{% macro hear(c, label='', name='', more=False) %}<a class="hear{% if more %} more{% endif %}" href="/v/{{ c.v }}/{% if c.t %}?t={{ c.t }}{% endif %}" data-cue="{{ dump(c) }}"{% if name %} aria-label="{{ name }}"{% endif %}>{% if label %}{{ label }}{% else %}<b>{{ clock(c.t) ~ '부터' if c.t else '처음부터' }}</b> 듣기{% if c.len %}<small>{{ c.len }} 영상</small>{% endif %}{% endif %}</a>{% endmacro %}

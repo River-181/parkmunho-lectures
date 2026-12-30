@@ -1,0 +1,7 @@
+{# 링크를 보냈을 때 보이는 제목과 한 줄. 그림은 넣지 않고, 사이트 주소가 아직 없어서 og:url도 없다 #}
+{% macro meta(title, line) %}<meta name="description" content="{{ line }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="박문호 아카이브">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ line }}">{% endmacro %}

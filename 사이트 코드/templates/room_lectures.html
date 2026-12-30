@@ -1,0 +1,30 @@
+{% extends "room_base.html" %}
+{% from "_hear.html" import hear with context %}
+{% block title %}강의 | 박문호 아카이브{% endblock %}
+{% block style %}<link href="/static/sheet.css" rel="stylesheet"><link href="/static/lectures.css" rel="stylesheet">
+{% endblock %}
+{% block unsure %}{% endblock %}
+{% set wide = namespace(n=1) %}{% for name, about, ls in courses %}{% for l in ls %}{% if l.slots|length > wide.n %}{% set wide.n = l.slots|length %}{% endif %}{% endfor %}{% endfor %}
+{% macro ribbon(l) %}<div class="ribbon" aria-hidden="true">{% for g in l.slots %}<i class="{{ 's' ~ g.k if g else 'gap' }}" title="{{ g.g ~ '강 ' ~ g.topic if g else loop.index ~ '강은 찾지 못했다' }}"></i>{% endfor %}</div>{% endmacro %}
+{% macro rest(l) %}{% for r in l.rest %}<a href="{{ r.href }}">{{ r.label or '강 번호 없는 것' }} {{ r.n }}편</a>{% endfor %}{% endmacro %}
+{% block main %}<div class="lec" style="--cols:{{ wide.n }}">
+<section class="ptitle"><h1>강의</h1>
+  <p>박문호 박사가 이끄는 공부 모임 「박자세」에서 거의 해마다 새로 연 강좌다. 한 강은 서너 시간이 많고, 「137억년 우주의 진화」 제1회만 40분쯤이다. 한 회만 골라도 된다.</p></section>
+{% if starts %}<section class="block" aria-labelledby="begin"><div class="rhead"><h2 id="begin">어디서 시작할까</h2></div><ul class="starts">{% for x in starts %}{% set l = x.l %}{% set g = l.gangs[0] %}<li><h3>{{ x.name }}</h3>{{ ribbon(l) }}
+  <p class="of">{{ l.course }} 제{{ l.hoe }}회</p><p class="num">{{ l.year }}년, {{ l.gangs|length }}강, {{ l.hours }}시간</p><p class="why">{{ x.why }}</p>
+  <div class="acts"><span data-queue>{% for c in g.cues %}{{ hear(c, g.g ~ '강 듣기, ' ~ g.len) if loop.first else hear(c, loop.index ~ '편', more=True) }}{% endfor %}</span><a class="list" href="#{{ l.course|urlencode }}/{{ l.hoe }}">강 목록 보기</a></div></li>{% endfor %}</ul></section>{% endif %}
+<section class="block table">{% if nhoe %}<div class="rhead"><h2>회와 강</h2><p class="small">통째로 남은 것만 {{ nhoe }}회, {{ ngang }}강</p></div>
+<div class="key"><span class="swatches">{% for st in stages %}<i class="s{{ loop.index }}">{{ st }}</i>{% endfor %}</span><p class="small">한 줄이 한 회, 한 칸이 한 강이다. 칸의 번호는 박사가 강의한 차례, 색은 그 강이 다룬 이야기다.<span class="narrow"> 칸을 누르면 주제가 펼쳐진다.</span></p></div>{% endif %}
+{% for name, about, ls in courses %}<section class="course" id="{{ name }}"><div class="rhead"><h3>{{ name }}</h3>{% if about %}<p class="small">{{ about }}</p>{% endif %}</div>
+{% for l in ls %}{% if l.gangs %}<details class="hoe" id="{{ l.course }}/{{ l.hoe }}"><summary class="year"><span class="y"><b>제{{ l.hoe }}회</b><small>{% if l.year %}{{ l.year }}년{% endif %}</small><small>{{ l.gangs|length }}강 {{ l.hours }}시간</small></span>
+  <span class="cells" aria-hidden="true">{% for g in l.slots %}{% if g %}<span class="cell s{{ g.k }}" data-g="{{ g.g }}" title="{{ g.g }}강 {{ g.topic }}"><b>{{ g.g }}</b><span>{{ g.topic|soft }}</span></span>{% else %}<span class="cell gap" title="{{ loop.index }}강은 찾지 못했다"><b>{{ loop.index }}</b><span>못 찾음</span></span>{% endif %}{% endfor %}</span></summary>
+  <div class="inside child">{% if l.say %}<p class="say">{{ l.say }}</p>{% endif %}
+    <ol>{% for g in l.gangs %}<li data-g="{{ g.g }}"><i class="s{{ g.k }}" title="{{ g.stage }}"></i><span class="n">{{ g.g }}강</span><span class="tp">{% if g.topic in g.concepts %}<a href="/c/{{ g.topic }}/">{{ g.topic }}</a>{% else %}{{ g.topic }}{% endif %}{% if g.was %} <small>영상 제목은 「{{ g.was }}」</small>{% endif %}{% if g.by not in ('AI', '사람') %} <small>아직 확인 못함</small>{% endif %}{% set more = g.concepts|reject('equalto', g.topic)|list %}{% if more %}<span class="cs">{% for c in more %}<a href="/c/{{ c }}/">{{ c }}</a>{% endfor %}</span>{% endif %}</span><span class="day">{{ g.day|replace('-', '.') }}</span><span class="d">{{ g.len }}</span>
+      <span class="go1" data-queue>{% for c in g.cues %}{{ hear(c, '듣기' if loop.first else loop.index ~ '편', g.g ~ '강 듣기' ~ (' ' ~ loop.index ~ '편' if not loop.first else ''), not loop.first) }}{% endfor %}</span><label class="jsonly"><input type="checkbox" value="{{ l.course }}/{{ l.hoe }}/{{ g.g }}"> 들음</label></li>{% endfor %}</ol>
+    {% if l.rest %}<p class="small rest">강의 주제를 정하지 못한 영상: {{ rest(l) }}</p>{% endif %}</div></details>
+{% else %}<div class="year solo" id="{{ l.course }}/{{ l.hoe }}"><span class="y"><b>제{{ l.hoe }}회</b><small>{% if l.year %}{{ l.year }}년{% endif %}</small><small>{{ l.clips }}편</small></span><div class="bits"><span class="small">강마다 정리하지 못함</span>{{ rest(l) }}</div></div>{% endif %}
+{% endfor %}</section>{% endfor %}</section>
+<section class="block after"><p class="small">다섯 방에 아직 자리가 없는 영상은 따로 모아 두었다. <a href="/room/곁방/">「곁방」으로 가기</a></p>
+{% if checks %}<details class="fold how"><summary>이 글은 어떻게 썼나 <small>회마다 확인한 정도</small></summary><div class="child">{% for text, by in checks %}<div class="check"><p>{{ text }}</p>{% for course, hoes in by %}<div class="where"><b>{{ course }}</b><span>{% for h in hoes %}<a href="#{{ course|urlencode }}/{{ h }}">{{ h }}회</a>{% endfor %}</span></div>{% endfor %}</div>{% endfor %}<p class="jsonly">「들음」 표시는 이 브라우저에만 남는다.</p></div></details>{% endif %}</section>
+</div>{% endblock %}
+{% block script %}<script src="/static/sheet.js"></script><script src="/static/lectures.js"></script>{% endblock %}

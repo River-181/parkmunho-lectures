@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vcard %}
+{% block whois %}{% endblock %}
+{% block main %}
+<h1 class="big">우주에서 의식까지 하나로 꿰어 설명하는 사람</h1>
+{% if intro %}<div class="lead">{% for s, src, url in intro %}<p>{{ s }}{% if src %}<span class="meta">근거: {% if url %}<a href="{{ url }}">{{ src }}</a>{% else %}{{ src }}{% endif %}</span>{% endif %}</p>{% endfor %}</div>{% endif %}
+<p>박문호 박사의 영상 {{ '{:,}'.format(nvideos) }}편과 책, 글, 방송 {{ '{:,}'.format(nworks) }}건을 모았습니다.</p>
+<p>직접 쓴 것: {% for k, n in kinds %}{% if n %}<a href="/library/?type={{ k }}">{{ k }} {{ n }}{{ '권' if k == '책' else '건' }}</a>{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}</p>
+<p><a class="button" href="/library/">자료실에서 찾기</a> <a class="button plain" href="/series/">강의를 1강부터 보기</a></p>
+<h2>처음이라면, 낼 수 있는 시간으로 고르기</h2>
+{% for g, ps in lengths %}{% if ps %}
+<h3>{{ g }}</h3>
+<ul class="list">{% for p in ps %}<li><span class="badge {{ stage_class[p.stage] }}">{{ p.stage }}</span> {{ vcard(p) }}</li>{% endfor %}</ul>
+{% endif %}{% endfor %}
+{% if groups|map(attribute=1)|map('length')|sum %}
+<h2>개념에서 시작하기</h2>
+{% for st, ts in groups %}{% if ts %}<p class="chips"><span class="badge {{ stage_class[st] }}">{{ st }}</span>{% for t in ts %}<a href="/c/{{ t.name }}/">{{ t.name }}</a>{% endfor %}</p>{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}

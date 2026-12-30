@@ -1,0 +1,13 @@
+/* 크기와 간격의 기준. 새 화면은 여기 있는 값만 쓴다(tests/test_tokens.py가 지킨다). 색은 palette.css에 있다.
+   바탕 값(--t, --s) → 뜻이 있는 이름(--body, --gap) → 부품(frame.css) 차례로 쓴다 */
+:root{
+  /* 글자: 14 작은 말, 16 본문, 18 읽는 글, 22 작은 제목, 28 제목, 44 페이지 제목 */
+  --t1:14px;--t2:16px;--t3:18px;--t4:22px;--t5:28px;--t6:clamp(32px,3.6vw,44px);--t7:clamp(44px,5.4vw,72px);--t-scene:clamp(72px,10vw,144px);--t-room:clamp(88px,12vw,168px);  /* 그림 위의 큰 이름: 첫 화면 장면, 방 */
+  --lh1:1.25;--lh2:1.5;--lh3:1.75;
+  /* 간격: 붙은 것 8, 한 묶음 16, 묶음 사이 32, 다른 이야기 72 */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;--s9:104px;
+  --read:38em;--page:1360px;
+  --serif:Hahmlet,"AppleMyungjo",serif;--sans:"Bracket","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;
+  --quick:.18s;--slow:.45s;--ease:cubic-bezier(.2,.8,.3,1);
+  --hair:1px solid var(--line);--rule:2px solid var(--ink)
+}

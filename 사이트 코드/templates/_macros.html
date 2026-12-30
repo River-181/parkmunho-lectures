@@ -1,0 +1,2 @@
+{% macro vcard(c) %}<a class="t-link" href="/v/{{ c.id }}/">{{ c.title }}</a>
+<span class="meta">{{ c.channel }} · {{ c.date or '날짜 모름' }}{% if c.what %} {{ c.what }}{% endif %} · {{ c.length }}{% if c.owner != '직접' %} · <b>다른 사람이 만든 것</b>{% endif %}</span>{% endmacro %}
